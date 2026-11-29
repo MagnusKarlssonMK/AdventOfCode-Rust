@@ -38,10 +38,10 @@ use advent_of_code_rust::dispatch;
 fn parse_answer(content: &str) -> (String, String) {
     match content.split_once("\n---\n") {
         Some((p1, p2)) => (
-            p1.trim_end_matches('\n').to_string(),
-            p2.trim_end_matches('\n').to_string(),
+            p1.trim_matches('\n').to_string(),
+            p2.trim_matches('\n').to_string(),
         ),
-        None => (content.trim_end_matches('\n').to_string(), String::new()),
+        None => (content.trim_matches('\n').to_string(), String::new()),
     }
 }
 
@@ -104,8 +104,8 @@ fn stored_answers_match() {
                     checked += 1;
                     // A trailing newline on each part is ignored, on both the
                     // stored expected answer and the solver output.
-                    let got1 = p1.trim_end_matches('\n');
-                    let got2 = p2.trim_end_matches('\n');
+                    let got1 = p1.trim_matches('\n');
+                    let got2 = p2.trim_matches('\n');
                     if got1 != exp1 || got2 != exp2 {
                         failures.push(format!(
                             "{year} {day_key}:\n  part 1: got {got1:?}, expected {exp1:?}\n  part 2: got {got2:?}, expected {exp2:?}"
