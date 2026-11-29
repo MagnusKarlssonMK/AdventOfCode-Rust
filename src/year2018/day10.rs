@@ -77,7 +77,7 @@ fn render_grid(p: &[Position]) -> Option<String> {
     for light in p.iter().map(|pos| pos.point - bmin) {
         grid.set_point(&light, '#');
     }
-    Some(format!("\n{}", grid))
+    Some(grid.to_string())
 }
 
 #[derive(Debug)]

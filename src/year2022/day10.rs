@@ -89,7 +89,7 @@ impl InputData {
             }
             cycle += 1;
         });
-        format!("\n{}", crt)
+        crt.to_string()
     }
 }
 

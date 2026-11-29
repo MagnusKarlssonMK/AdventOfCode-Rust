@@ -154,9 +154,12 @@ impl<T: PartialEq> Grid<T> {
     }
 }
 
+/// Formats the grid with a leading newline, so a preceding `Part N: ` label does not push the
+/// first row out of alignment with the rest of the printed answer.
 impl fmt::Display for Grid<char> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let mut out = Vec::with_capacity(self.elements.len() + self.y_max);
+        let mut out = Vec::with_capacity(self.elements.len() + self.y_max + 1);
+        out.push('\n');
         for y in 0..self.y_max {
             for x in 0..self.x_max {
                 out.push(self.elements[y * self.x_max + x]);
@@ -201,6 +204,12 @@ mod tests {
         assert_eq!(grid.x_max, 0);
         assert_eq!(grid.y_max, 0);
         assert!(grid.elements.is_empty());
+    }
+
+    #[test]
+    fn display_starts_with_newline() {
+        let grid = Grid::parse("ab\ncd");
+        assert_eq!(grid.to_string(), "\nab\ncd\n");
     }
 
     #[test]

@@ -121,7 +121,7 @@ impl InputData {
         for dot in &dots {
             grid.set_point(dot, '#');
         }
-        (p1, "\n".to_string() + &grid.to_string())
+        (p1, grid.to_string())
     }
 }
 
@@ -178,12 +178,12 @@ fold along y=3";
     #[test]
     fn parser_invalid_input() {
         for input in [
-            "6,10\nfold along y=7",  // missing block separator
-            "0,0\n\nfold along z=7", // bad axis
-            "0,0\n\nfold along y=x", // non-numeric coordinate
+            "6,10\nfold along y=7",   // missing block separator
+            "0,0\n\nfold along z=7",  // bad axis
+            "0,0\n\nfold along y=x",  // non-numeric coordinate
             "0,0\n\nfold along y=-1", // negative coordinate
-            "\n\nfold along y=1",    // empty point block
-            "0,0\n\n",               // empty fold block
+            "\n\nfold along y=1",     // empty point block
+            "0,0\n\n",                // empty fold block
         ] {
             assert!(
                 input.parse::<InputData>().is_err(),

@@ -128,7 +128,7 @@ impl InputData {
         }
         Ok((
             screen.elements.iter().filter(|e| **e == '#').count(),
-            "\n".to_string() + &screen.to_string(),
+            screen.to_string(),
         ))
     }
 }
