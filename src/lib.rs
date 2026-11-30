@@ -8,6 +8,7 @@ pub mod aoc_util {
     pub mod error;
     pub mod grid;
     pub mod math;
+    pub mod md5;
     pub mod point;
     pub mod thread;
 }

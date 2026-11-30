@@ -2,8 +2,7 @@
 //!
 //! A brute force BFS solution exploring every possible path, using a state consisting of the
 //! current point and the path taken to get there.
-use crate::aoc_util::{error::*, point::*};
-use md5::{Digest, Md5};
+use crate::aoc_util::{error::*, md5, point::*};
 use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -38,10 +37,7 @@ struct State {
 impl State {
     fn get_open_neighbors(&self, passcode: &str) -> Vec<State> {
         let mut result = Vec::new();
-        let mut hasher = Md5::new();
-        hasher.update(passcode);
-        hasher.update(self.path.as_bytes());
-        let digest = hasher.finalize();
+        let digest = md5::digest(format!("{passcode}{}", self.path).as_bytes());
         for (i, (c, d)) in DIRECTIONS.iter().enumerate() {
             let np = self.point + *d;
             if (0..GRID_SIZE).contains(&np.x)

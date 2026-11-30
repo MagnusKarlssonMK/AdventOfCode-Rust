@@ -1,6 +1,5 @@
 //! # 2015 day 4 - The Ideal Stocking Stuffer
-use crate::aoc_util::error::AocError;
-use md5::{Digest, Md5};
+use crate::aoc_util::{error::AocError, md5};
 use std::fmt::Write;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -34,7 +33,7 @@ impl InputData<'_> {
         loop {
             buffer.truncate(base_len);
             write!(buffer, "{suffix}").unwrap();
-            let digest = Md5::digest(buffer.as_bytes());
+            let digest = md5::digest(buffer.as_bytes());
             if leading_zero_nibbles(&digest) >= zeros {
                 return suffix;
             }

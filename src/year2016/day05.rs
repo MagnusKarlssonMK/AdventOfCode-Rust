@@ -3,8 +3,7 @@
 //! Solves both parts in a single pass. They share the same sequence of qualifying hashes (five
 //! leading zeroes) scanned in increasing index order: part 1 takes the 6th char of each such hash,
 //! while part 2 uses the 6th char as a position and the 7th as its value.
-use crate::aoc_util::error::AocError;
-use md5::{Digest, Md5};
+use crate::aoc_util::{error::AocError, md5};
 use std::fmt::Write;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -59,7 +58,7 @@ impl InputData<'_> {
 fn hash_candidate(buffer: &mut String, base_len: usize, index: u32) -> Option<(u8, u8)> {
     buffer.truncate(base_len);
     write!(buffer, "{index}").unwrap();
-    let digest = Md5::digest(buffer.as_bytes());
+    let digest = md5::digest(buffer.as_bytes());
     // Five leading zero nibbles: bytes 0 and 1 are zero, and byte 2's high nibble is zero.
     (digest[0] == 0 && digest[1] == 0 && digest[2] < 0x10)
         .then(|| (digest[2] & 0x0f, digest[3] >> 4))

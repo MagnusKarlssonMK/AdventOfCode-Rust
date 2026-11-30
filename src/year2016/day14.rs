@@ -6,8 +6,7 @@
 //!
 //! The per-index stretch chains are independent, so they are computed in parallel in batches; the
 //! triple/quintuple matching that follows is inherently sequential and cheap by comparison.
-use crate::aoc_util::error::AocError;
-use md5::{Digest, Md5};
+use crate::aoc_util::{error::AocError, md5};
 use std::{collections::HashMap, fmt::Write, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -87,18 +86,15 @@ impl InputData {
                 scope.spawn(move || {
                     let mut input = String::with_capacity(salt.len() + 20);
                     let mut hex = [0u8; 32];
-                    let mut hasher = Md5::new();
                     for (offset, slot) in out.iter_mut().enumerate() {
                         input.clear();
                         input.push_str(salt);
                         write!(input, "{}", base + offset).unwrap();
 
-                        hasher.update(input.as_bytes());
-                        let mut digest = hasher.finalize_reset();
+                        let mut digest = md5::digest(input.as_bytes());
                         for _ in 0..stretch {
                             write_hex(&mut hex, &digest);
-                            hasher.update(hex);
-                            digest = hasher.finalize_reset();
+                            digest = md5::digest(&hex);
                         }
                         write_hex(slot, &digest);
                     }
