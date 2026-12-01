@@ -40,7 +40,7 @@ impl InputData {
         let mut sorted_ids: Vec<_> = counts.into_iter().collect();
         sorted_ids.sort_unstable_by_key(|(_, c)| *c);
         let len = sorted_ids.len();
-        let first_three = len
+        let last_three = len
             .checked_sub(3)
             .and_then(|i| sorted_ids.get(i..))
             .ok_or(AocError::NoSolution)?;
@@ -50,7 +50,7 @@ impl InputData {
             // Third place is tied
             return Err(AocError::NoSolution);
         }
-        let last_three = sorted_ids.get(..3).ok_or(AocError::NoSolution)?;
+        let first_three = sorted_ids.get(..3).ok_or(AocError::NoSolution)?;
         if let Some((_, c)) = sorted_ids.get(3)
             && *c == sorted_ids[2].1
         {
@@ -58,8 +58,8 @@ impl InputData {
             return Err(AocError::NoSolution);
         }
         Ok((
-            first_three.iter().map(|(v, _)| u64::from(*v)).product(),
             last_three.iter().map(|(v, _)| u64::from(*v)).product(),
+            first_three.iter().map(|(v, _)| u64::from(*v)).product(),
         ))
     }
 }
