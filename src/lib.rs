@@ -12,11 +12,21 @@ pub mod aoc_util {
     pub mod point;
     pub mod thread;
 }
+pub mod year2015;
+pub mod year2016;
+pub mod year2017;
+pub mod year2018;
+pub mod year2019;
+pub mod year2020;
+pub mod year2021;
+pub mod year2022;
+pub mod year2023;
+pub mod year2024;
+pub mod year2025;
+pub mod year2026;
 
 macro_rules! solvers {
     ( $( $ymod:ident => [ $( $dmod:ident ),* $(,)? ] ),* $(,)? ) => {
-        $( pub mod $ymod; )*
-
         /// Dispatches to the solver for the given `year_key` (`"yearYYYY"`)
         /// and `day_key` (`"dayDD"`, zero-padded).
         pub fn dispatch(

@@ -98,22 +98,16 @@ pub enum Instruction {
 impl FromStr for Instruction {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let (left, right) = s
-            .split_once(' ')
-            .ctx(format!("instruction {s}"))?;
+        let (left, right) = s.split_once(' ').ctx(format!("instruction {s}"))?;
         match left {
             "cpy" => {
-                let (v1, v2) = right
-                    .split_once(' ')
-                    .ctx(format!("instruction {s}"))?;
+                let (v1, v2) = right.split_once(' ').ctx(format!("instruction {s}"))?;
                 Ok(Instruction::Cpy(Value::new(v1)?, str_to_reg(v2)?))
             }
             "inc" => Ok(Instruction::Inc(str_to_reg(right)?)),
             "dec" => Ok(Instruction::Dec(str_to_reg(right)?)),
             "jnz" => {
-                let (v1, v2) = right
-                    .split_once(' ')
-                    .ctx(format!("instruction {s}"))?;
+                let (v1, v2) = right.split_once(' ').ctx(format!("instruction {s}"))?;
                 Ok(Instruction::Jnz(Value::new(v1)?, Value::new(v2)?))
             }
             "tgl" => Ok(Instruction::Tgl(str_to_reg(right)?)),

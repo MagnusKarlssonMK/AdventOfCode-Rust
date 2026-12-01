@@ -78,9 +78,7 @@ impl InputData {
         if x_tile >= scale_i || y_tile >= scale_i {
             return None;
         }
-        let base = *self
-            .cave
-            .get_ref(&Point::new(p.x % x_max, p.y % y_max))?;
+        let base = *self.cave.get_ref(&Point::new(p.x % x_max, p.y % y_max))?;
         let result = base + x_tile as u8 + y_tile as u8;
         Some(1 + ((result - 1) % 9))
     }

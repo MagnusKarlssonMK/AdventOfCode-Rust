@@ -65,11 +65,7 @@ impl Packet {
 
     fn comparison(packets: &[Packet], expected: Ordering) -> Result<u64, AocError> {
         let mut values = packets.iter().map(Packet::get_value);
-        let missing = || {
-            AocError::Invalid(
-                "comparison operator needs two subpackets".to_string(),
-            )
-        };
+        let missing = || AocError::Invalid("comparison operator needs two subpackets".to_string());
         let left = values.next().ok_or_else(missing)??;
         let right = values.next().ok_or_else(missing)??;
         Ok(u64::from(left.cmp(&right) == expected))
@@ -222,10 +218,7 @@ mod tests {
     }
 
     fn bits(value: u64, width: usize) -> Vec<u8> {
-        (0..width)
-            .rev()
-            .map(|i| ((value >> i) & 1) as u8)
-            .collect()
+        (0..width).rev().map(|i| ((value >> i) & 1) as u8).collect()
     }
 
     fn literal_packet(version: u64, value: u8) -> Vec<u8> {
@@ -236,7 +229,12 @@ mod tests {
         result
     }
 
-    fn operator_packet(version: u64, type_id: u64, payload: Vec<u8>, count: Option<u64>) -> Vec<u8> {
+    fn operator_packet(
+        version: u64,
+        type_id: u64,
+        payload: Vec<u8>,
+        count: Option<u64>,
+    ) -> Vec<u8> {
         let mut result = bits(version, 3);
         result.extend(bits(type_id, 3));
         if let Some(count) = count {

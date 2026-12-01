@@ -53,9 +53,10 @@ impl FromStr for NavigationLine {
         if stack.is_empty() {
             Ok(NavigationLine::Valid)
         } else {
-            let completion_score = stack.iter().rev().fold(0, |score, &i| {
-                score * 5 + COMPLETION_SCORES[i]
-            });
+            let completion_score = stack
+                .iter()
+                .rev()
+                .fold(0, |score, &i| score * 5 + COMPLETION_SCORES[i]);
             Ok(NavigationLine::Incomplete(completion_score))
         }
     }
@@ -161,6 +162,9 @@ mod tests {
     #[test]
     fn part2_no_solution() {
         let solution_data: InputData = "()\n)".parse().unwrap();
-        assert_eq!(solution_data.solve_part2().unwrap_err(), AocError::NoSolution);
+        assert_eq!(
+            solution_data.solve_part2().unwrap_err(),
+            AocError::NoSolution
+        );
     }
 }
