@@ -70,12 +70,29 @@ impl<T> Grid<T> {
         Point::new((index % self.x_max) as i32, (index / self.x_max) as i32)
     }
 
-    /// Iterates over every element in row-major order, returning point- and value reference pairs.
-    pub fn enumerate_points(&self) -> impl Iterator<Item = (Point, &T)> {
+    /// Iterates over points whose value satisfies `predicate`.
+    ///
+    /// The predicate runs before point construction, so filtered-out cells do not pay for
+    /// `get_point`.
+    #[inline]
+    pub fn enumerate_points_where<'a, F>(
+        &'a self,
+        mut predicate: F,
+    ) -> impl Iterator<Item = (Point, &'a T)> + 'a
+    where
+        F: FnMut(&T) -> bool + 'a,
+    {
         self.elements
             .iter()
             .enumerate()
+            .filter(move |(_, v)| predicate(*v))
             .map(move |(i, v)| (self.get_point(i), v))
+    }
+
+    /// Iterates over every element in row-major order, returning point- and value reference pairs.
+    #[inline]
+    pub fn enumerate_points(&self) -> impl Iterator<Item = (Point, &T)> + '_ {
+        self.enumerate_points_where(|_| true)
     }
 
     /// Produces a new grid of the same shape, applying `f` to every element.
@@ -255,6 +272,13 @@ mod tests {
         let grid = Grid::parse("ab\ncd\nef");
         let third = grid.enumerate_points().nth(2).unwrap();
         assert_eq!(third, (Point::new(0, 1), &'c'));
+    }
+
+    #[test]
+    fn enumerate_points_where() {
+        let grid = Grid::parse("ab\ncd");
+        let collected: Vec<_> = grid.enumerate_points_where(|c| *c == 'c').collect();
+        assert_eq!(collected, vec![(Point::new(0, 1), &'c'),]);
     }
 
     #[test]

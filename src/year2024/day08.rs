@@ -43,7 +43,7 @@ impl FromStr for InputData {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let grid = Grid::parse(s);
         let mut antennas = HashMap::new();
-        for (p, &c) in grid.enumerate_points().filter(|(_, c)| **c != '.') {
+        for (p, &c) in grid.enumerate_points_where(|c| *c != '.') {
             antennas.entry(c).or_insert_with(Vec::new).push(p);
         }
         Ok(Self {

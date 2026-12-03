@@ -31,8 +31,7 @@ impl FromStr for InputData {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let grid = Grid::parse(s);
         let galaxies: Vec<_> = grid
-            .enumerate_points()
-            .filter(|&(_, c)| *c == '#')
+            .enumerate_points_where(|c| *c == '#')
             .map(|(p, _)| p)
             .collect();
         let mut x_occupied = vec![false; grid.x_max];

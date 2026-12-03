@@ -43,7 +43,7 @@ impl FromStr for InputData {
             }
         }
         let mut graph = HashMap::new();
-        for (p, _) in grid.enumerate_points().filter(|(_, c)| **c == '1') {
+        for (p, _) in grid.enumerate_points_where(|c| *c == '1') {
             graph.insert(p, HashSet::new()); // Insert with an empty list first; a node might not have any neighbors at all
             for n in NEIGHBORS_STRAIGHT
                 .iter()

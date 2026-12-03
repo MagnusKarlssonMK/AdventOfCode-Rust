@@ -69,8 +69,7 @@ impl FromStr for InputData {
         let mut nodes = HashMap::new();
         // Find every point containing a bouncer or splitter, and create a map of their closest neighbor in each direction
         let mut points: Vec<Point> = grid
-            .enumerate_points()
-            .filter(|(_, e)| **e != '.')
+            .enumerate_points_where(|e| *e != '.')
             .map(|(p, _)| p)
             .collect();
         // Also insert all starting points one step outside the grid in each direction

@@ -73,8 +73,7 @@ impl InputData {
     fn solve_part2(&self) -> usize {
         let trees: Vec<_> = self
             .forest
-            .enumerate_points()
-            .filter(|(_, v)| **v)
+            .enumerate_points_where(|&tree| tree)
             .map(|(p, _)| p)
             .collect();
 

@@ -57,8 +57,7 @@ impl InputData {
         let mut total = 0;
         let paper: Vec<_> = self
             .paper_map
-            .enumerate_points()
-            .filter(|(_, c)| **c == PAPER)
+            .enumerate_points_where(|c| *c == PAPER)
             .map(|(p, _)| p)
             .collect();
         let mut queue = VecDeque::from(paper);
@@ -83,8 +82,7 @@ impl InputData {
         let mut paper_map = self.paper_map.clone();
         let paper: Vec<_> = self
             .paper_map
-            .enumerate_points()
-            .filter(|(_, c)| **c == PAPER)
+            .enumerate_points_where(|c| *c == PAPER)
             .map(|(p, _)| p)
             .collect();
         let mut queue = VecDeque::from(paper);

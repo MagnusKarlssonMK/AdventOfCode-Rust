@@ -46,8 +46,7 @@ impl FromStr for InputData {
         let grid = Grid::parse(s);
         let start = grid.get_point(grid.elements.len() / 2);
         let infected: Vec<_> = grid
-            .enumerate_points()
-            .filter(|(_, c)| **c == '#')
+            .enumerate_points_where(|c| *c == '#')
             .map(|(p, _)| p)
             .collect();
         Ok(Self { start, infected })

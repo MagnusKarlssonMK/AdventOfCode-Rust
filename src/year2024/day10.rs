@@ -32,8 +32,7 @@ impl FromStr for InputData {
                 .ok_or(AocError::Invalid(c.to_string()))
         })?;
         let trailheads = map
-            .enumerate_points()
-            .filter(|(_, v)| **v == 0)
+            .enumerate_points_where(|v| *v == 0)
             .map(|(p, _)| p)
             .collect();
         Ok(Self { map, trailheads })

@@ -169,8 +169,7 @@ impl InputData {
             }
         }
         bumped_grid
-            .enumerate_points()
-            .filter(|&(_, e)| *e == 'O')
+            .enumerate_points_where(|c| *c == 'O')
             .map(|(p, _)| 100 * p.y as usize + p.x as usize)
             .sum()
     }
@@ -194,8 +193,7 @@ impl InputData {
             }
         }
         bumped_grid
-            .enumerate_points()
-            .filter(|&(_, e)| *e == '[')
+            .enumerate_points_where(|c| *c == '[')
             .map(|(p, _)| 100 * p.y as usize + p.x as usize)
             .sum()
     }

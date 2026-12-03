@@ -57,7 +57,7 @@ impl InputData {
 
     fn solve_part1(&self) -> usize {
         let mut total = 0;
-        for (current, _) in self.grid.enumerate_points().filter(|(_, c)| **c == 'X') {
+        for (current, _) in self.grid.enumerate_points_where(|c| *c == 'X') {
             for dir in NEIGHBORS_ALL {
                 if self.word_matches(current + dir, dir, &['M', 'A', 'S']) {
                     total += 1;
@@ -69,7 +69,7 @@ impl InputData {
 
     fn solve_part2(&self) -> usize {
         let mut total = 0;
-        for (current, _) in self.grid.enumerate_points().filter(|(_, c)| **c == 'A') {
+        for (current, _) in self.grid.enumerate_points_where(|c| *c == 'A') {
             if self.is_mas_diagonal(current, Point::new(1, 1))
                 && self.is_mas_diagonal(current, Point::new(1, -1))
             {
