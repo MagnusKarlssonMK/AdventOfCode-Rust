@@ -6,7 +6,7 @@ use std::num::ParseIntError;
 pub enum AocError {
     /// Failure to parse numeric field
     ParseInt(ParseIntError),
-    /// The input is missing or semantically incorrect
+    /// The input is missing mandatory information or is semantically incorrect
     Invalid(String),
     /// An overflow / underflow was detected
     Overflow(String),
@@ -36,11 +36,11 @@ impl From<ParseIntError> for AocError {
     }
 }
 
-/// Extension trait to turn an `Option` into a `Result<_, AocError>` for
-/// use with `?`, keeping conversions as terse as the old `unwrap()`.
+/// Extension trait to turn an `Option` into a `Result<_, AocError>` for use with `?`, keeping
+/// conversions as terse as the old `unwrap()`.
 pub trait OptionExt<T> {
-    /// Map `None` to [`AocError::Invalid`] with a description of what was
-    /// expected. The description may be built dynamically.
+    /// Map `None` to [`AocError::Invalid`] with a description of what was expected. The
+    /// description may be built dynamically.
     fn ctx(self, what: impl Into<String>) -> Result<T, AocError>;
 }
 
