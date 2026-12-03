@@ -40,21 +40,37 @@ impl Point {
         Self { x, y }
     }
 
-    /// Rotates a point 90 degrees to the right. For example, x, y = (2, -3) becomes (3, -2).
-    /// It is assumed that positive x goes to the right, and positive y goes down.
+    /// Rotates a point 90 degrees to the left. It is assumed that positive x goes to the right,
+    /// and positive y goes down. For example:
+    /// ```
+    /// # use advent_of_code_rust::aoc_util::point::Point;
+    /// let p = Point::new(2, -3);
+    /// assert_eq!(p.rotate_left(), Point::new(-3, -2));
+    /// ```
     #[inline]
     pub fn rotate_left(&self) -> Self {
         Point::new(self.y, -self.x)
     }
 
-    /// Rotates a point 90 degrees to the right. For example, x, y = (2, -3) becomes (3, -2).
-    /// It is assumed that positive x goes to the right, and positive y goes down.
+    /// Rotates a point 90 degrees to the right. It is assumed that positive x goes to the right,
+    /// and positive y goes down. For example:
+    /// ```
+    /// # use advent_of_code_rust::aoc_util::point::Point;
+    /// let p = Point::new(2, -3);
+    /// assert_eq!(p.rotate_right(), Point::new(3, 2));
+    /// ```
     #[inline]
     pub fn rotate_right(&self) -> Self {
         Point::new(-self.y, self.x)
     }
 
-    /// Calculates the manhattan distance between two points.
+    /// Calculates the manhattan distance between two points. For example:
+    /// ```
+    /// # use advent_of_code_rust::aoc_util::point::Point;
+    /// let p1 = Point::new(2, -3);
+    /// let p2 = Point::new(5, 1);
+    /// assert_eq!(p1.manhattan(&p2), 7);
+    /// ```
     #[inline]
     pub fn manhattan(&self, other: &Self) -> usize {
         self.x.abs_diff(other.x) as usize + self.y.abs_diff(other.y) as usize
@@ -62,6 +78,12 @@ impl Point {
 
     /// Calculates 2D cross product (z-component); summing over consecutive polygon vertices gives
     /// twice the summed area (shoelace).
+    /// ```
+    /// # use advent_of_code_rust::aoc_util::point::Point;
+    /// let p1 = Point::new(2, -3);
+    /// let p2 = Point::new(5, 1);
+    /// assert_eq!(p1.cross(&p2), 17);
+    /// ```
     #[inline]
     pub fn cross(&self, other: &Self) -> i64 {
         (self.x as i64 * other.y as i64) - (self.y as i64 * other.x as i64)
@@ -158,7 +180,13 @@ impl Point3D {
         Self { x, y, z }
     }
 
-    /// Calculates the 3D manhattan distance between two points.
+    /// Calculates the 3D manhattan distance between two points. For example:
+    /// ```
+    /// # use advent_of_code_rust::aoc_util::point::Point3D;
+    /// let p1 = Point3D::new(2, -3, 1);
+    /// let p2 = Point3D::new(5, 1, -2);
+    /// assert_eq!(p1.manhattan(&p2), 10);
+    /// ```
     #[inline]
     pub fn manhattan(&self, other: &Point3D) -> usize {
         (self.x - other.x).unsigned_abs() as usize
