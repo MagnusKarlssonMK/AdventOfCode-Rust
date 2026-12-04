@@ -1,8 +1,8 @@
 //! # 2026 day 4 - Perilous Pier
 //!
 //! We don't need to actually figure out the colors to fill the question marks with; it's enough to
-//! simply try a chunk size, scan all the generated chunks and see whether all colors in every
-//! position is compatible.
+//! simply try a chunk size and, for each position within the chunk, check that all colors found at
+//! that position across all chunks are compatible.
 //!
 //! Note: while it could be possible to pre-emptively disqualify multiples of current chunk size
 //! when conflicts are found, this actually makes it slower due to the overhead in bookkeeping, and
@@ -44,34 +44,25 @@ impl FromStr for Barcode {
 impl Barcode {
     fn minimum_instructions(&self) -> usize {
         let len = self.colors.len();
-
-        for n in 1..len {
-            let mut seen = vec![0u8; n]; // 0 means "no known color yet"
-            let mut valid = true;
-
-            for chunk in self.colors.chunks(n) {
-                for (i, &color) in chunk.iter().enumerate() {
-                    if color == b'?' {
-                        continue;
-                    }
-
-                    if seen[i] == 0 {
-                        seen[i] = color;
-                    } else if seen[i] != color {
-                        valid = false;
-                        break;
-                    }
-                }
-                if !valid {
-                    break;
-                }
-            }
-            if valid {
-                return n;
-            }
-        }
-
-        len
+        (1..len)
+            .find(|&chunk_len| {
+                (0..chunk_len).all(|i| {
+                    let mut known = 0;
+                    self.colors[i..]
+                        .iter()
+                        .step_by(chunk_len)
+                        .filter(|c| **c != b'?')
+                        .all(|color| {
+                            if known == 0 || known == *color {
+                                known = *color;
+                                true
+                            } else {
+                                false
+                            }
+                        })
+                })
+            })
+            .unwrap_or(len)
     }
 }
 
