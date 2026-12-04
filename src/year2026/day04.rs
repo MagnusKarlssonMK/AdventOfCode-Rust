@@ -3,6 +3,10 @@
 //! We don't need to actually figure out the colors to fill the question marks with; it's enough to
 //! simply try a chunk size, scan all the generated chunks and see whether all colors in every
 //! position is compatible.
+//!
+//! Note: while it could be possible to pre-emptively disqualify multiples of current chunk size
+//! when conflicts are found, this actually makes it slower due to the overhead in bookkeeping, and
+//! only a handful such multiples are actually found for part 2.
 use crate::aoc_util::error::AocError;
 use std::str::FromStr;
 
@@ -46,14 +50,14 @@ impl Barcode {
             let mut valid = true;
 
             for chunk in self.colors.chunks(n) {
-                for (residue, &color) in chunk.iter().enumerate() {
+                for (i, &color) in chunk.iter().enumerate() {
                     if color == b'?' {
                         continue;
                     }
 
-                    if seen[residue] == 0 {
-                        seen[residue] = color;
-                    } else if seen[residue] != color {
+                    if seen[i] == 0 {
+                        seen[i] = color;
+                    } else if seen[i] != color {
                         valid = false;
                         break;
                     }
@@ -131,6 +135,13 @@ b?g??
     fn part1_official_1() {
         let solution_data: InputData = TEST_OFFICIAL_1.parse().unwrap();
         assert_eq!(solution_data.solve_part1(), 16);
+    }
+
+    #[test]
+    fn part1_custom_1() {
+        // Cost == the full length of the input
+        let solution_data: InputData = "bvyor".parse().unwrap();
+        assert_eq!(solution_data.solve_part1(), 5);
     }
 
     #[test]
