@@ -1,15 +1,9 @@
 //! # 2026 day 5 - Rhythmic Factory
 //!
-//! ## Part 1
-//!
-//! Generate all possible combinations of 3 buttons, and collect the result in a HashSet to keep
-//! only the unique numbers, and then take the total sum.
-//!
-//! ## Part 2
-//!
-//! Use a simple BFS to keep pressing buttons as long as a number not yet seen is generated, store
-//! those numbers in a HashSet, and when all possibilities have been found, get the answer from the
-//! total sum.
+//! Solves both parts in one pass by using a simple BFS to keep pressing buttons as long as a
+//! number not yet seen is generated, while keeping track of the number of presses made. Keep track
+//! of the sum for each part, increasing the one for part 1 only when the number of presses made is
+//! less than or equal to three.
 //!
 //! ## Assumptions
 //!
@@ -20,17 +14,12 @@
 //!   description uses `11`, but it never seems to occur in real input. Current parser will reject
 //!   any input with multiple digits.
 use crate::aoc_util::error::AocError;
-use std::{
-    collections::{HashSet, VecDeque},
-    str::FromStr,
-};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
-    Ok((
-        solution_data.solve_part1().to_string(),
-        solution_data.solve_part2().to_string(),
-    ))
+    let (p1, p2) = solution_data.solve();
+    Ok((p1.to_string(), p2.to_string()))
 }
 
 #[derive(Debug)]
@@ -134,39 +123,36 @@ impl FromStr for InputData {
 }
 
 impl InputData {
-    fn solve_part1(&self) -> u32 {
-        fn process_buttons(buttons: &[&Button]) -> u32 {
-            let mut v = 0;
-            for b in buttons {
-                v = b.press(v);
-            }
-            v
-        }
-        let mut numbers = HashSet::new();
-        for b1 in &self.buttons {
-            numbers.insert(process_buttons(&[b1]));
-            for b2 in &self.buttons {
-                numbers.insert(process_buttons(&[b1, b2]));
-                for b3 in &self.buttons {
-                    numbers.insert(process_buttons(&[b1, b2, b3]));
-                }
-            }
-        }
-        numbers.iter().sum()
-    }
+    fn solve(&self) -> (u32, u32) {
+        let mut seen = [false; 10_000]; // possible display values are 0..=9999
+        seen[0] = true;
+        let mut queue = vec![0];
+        let mut p1 = 0;
+        let mut p2 = 0;
 
-    fn solve_part2(&self) -> u32 {
-        let mut numbers = HashSet::from([0]);
-        let mut queue = VecDeque::from([0]);
-        while let Some(display) = queue.pop_front() {
-            for b in &self.buttons {
-                let v = b.press(display);
-                if numbers.insert(v) {
-                    queue.push_back(v);
+        for presses in 1.. {
+            if queue.is_empty() {
+                break;
+            }
+            let mut next = Vec::new();
+            for display in &queue {
+                for b in &self.buttons {
+                    let v = b.press(*display);
+                    let idx = v as usize;
+                    if !seen[idx] {
+                        seen[idx] = true;
+                        p2 += v;
+                        if presses <= 3 {
+                            p1 += v;
+                        }
+                        next.push(v);
+                    }
                 }
             }
+            queue = next;
         }
-        numbers.iter().sum()
+
+        (p1, p2)
     }
 }
 
@@ -197,14 +183,10 @@ mod tests {
     }
 
     #[test]
-    fn part1_official_1() {
+    fn parts1_2_official_1() {
         let solution_data: InputData = TEST_OFFICIAL_1.parse().unwrap();
-        assert_eq!(solution_data.solve_part1(), 4268);
-    }
-
-    #[test]
-    fn part2_official_1() {
-        let solution_data: InputData = TEST_OFFICIAL_1.parse().unwrap();
-        assert_eq!(solution_data.solve_part2(), 35332647);
+        let (p1, p2) = solution_data.solve();
+        assert_eq!(p1, 4268);
+        assert_eq!(p2, 35332647);
     }
 }
