@@ -43,6 +43,37 @@ pub fn extended_gcd(a: i128, b: i128) -> (i128, i128, i128) {
     }
 }
 
+/// Modular exponentiation by squaring
+pub fn mod_pow<T>(mut base: T, mut exp: T, modulus: T) -> T
+where
+    T: Copy
+        + From<u8>
+        + std::cmp::PartialOrd
+        + std::ops::Rem<Output = T>
+        + std::ops::Mul<Output = T>
+        + std::ops::ShrAssign<u8>,
+{
+    let zero = T::from(0);
+    let one = T::from(1);
+    let two = T::from(2);
+
+    if modulus == one {
+        return zero;
+    }
+
+    let mut result = one;
+    base = base % modulus;
+
+    while exp > zero {
+        if exp % two == one {
+            result = (result * base) % modulus;
+        }
+        exp >>= 1;
+        base = (base * base) % modulus;
+    }
+    result
+}
+
 /// Computes a^(-1) mod m
 pub fn mod_inverse(a: i128, m: i128) -> Option<i128> {
     let (g, x, _) = extended_gcd(a, m);
