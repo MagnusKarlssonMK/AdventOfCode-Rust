@@ -1,12 +1,12 @@
 //! # 2026 day 2 - Fulminating Farmland
 //!
-//! # Part 1
+//! ## Part 1
 //!
 //! Just step through the input colors and calculate the distance. The main tricky thing is to keep
 //! in mind that the modulo will wrap around to 6 rather than 0; moving to the same color will not
 //! make us stay on the same spot.
 //!
-//! # Part 2
+//! ## Part 2
 //!
 //! There is actually no need to rearrange anything; the maximum distance will be achieved by
 //! moving to waypoints with the same color as long as possible, then moving to the color furthest
