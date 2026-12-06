@@ -6,7 +6,7 @@ use std::str::FromStr;
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
     Ok((
-        solution_data.solve_part1().to_string(),
+        solution_data.solve_part1()?.to_string(),
         solution_data.solve_part2()?.to_string(),
     ))
 }
@@ -27,12 +27,12 @@ impl FromStr for InputData {
 }
 
 impl InputData {
-    fn solve_part1(&self) -> isize {
+    fn solve_part1(&self) -> Result<isize, AocError> {
         let mut cpu = Intcode::new(&self.program);
         cpu.overwrite_pos(1, 12);
         cpu.overwrite_pos(2, 2);
-        cpu.run();
-        cpu.read_pos(0)
+        cpu.run()?;
+        Ok(cpu.read_pos(0))
     }
 
     fn solve_part2(&self) -> Result<isize, AocError> {
@@ -42,7 +42,7 @@ impl InputData {
                 let mut cpu = Intcode::new(&self.program);
                 cpu.overwrite_pos(1, noun);
                 cpu.overwrite_pos(2, verb);
-                cpu.run();
+                cpu.run()?;
                 if cpu.read_pos(0) == P2_TARGET {
                     return Ok(100 * noun + verb);
                 }

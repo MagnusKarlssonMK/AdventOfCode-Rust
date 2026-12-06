@@ -36,7 +36,7 @@ impl InputData {
     fn get_diagnostic(&self, instruction: isize) -> Result<isize, AocError> {
         let mut cpu = Intcode::new(&self.program);
         loop {
-            let state = cpu.run();
+            let state = cpu.run()?;
             match state {
                 State::Input => {
                     cpu.input_value(instruction);

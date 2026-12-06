@@ -21,8 +21,8 @@ use std::str::FromStr;
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
     Ok((
-        solution_data.solve_part1().to_string(),
-        solution_data.solve_part2().to_string(),
+        solution_data.solve_part1()?.to_string(),
+        solution_data.solve_part2()?.to_string(),
     ))
 }
 
@@ -47,7 +47,7 @@ impl FromStr for InputData {
 }
 
 impl InputData {
-    fn solve_part1(&self) -> usize {
+    fn solve_part1(&self) -> Result<usize, AocError> {
         let mut result = 0;
         let mut amp = Intcode::new(&self.program);
         let phase_settings = (P1_PHASE_START..P1_PHASE_START + NBR_AMPS).collect::<Vec<isize>>();
@@ -57,17 +57,17 @@ impl InputData {
                 amp.reboot();
                 amp.input_value(*phase);
                 amp.input_value(out);
-                let State::Output(o) = amp.run() else {
+                let State::Output(o) = amp.run()? else {
                     unreachable!()
                 };
                 out = o;
             }
             result = result.max(out);
         }
-        result as usize
+        Ok(result as usize)
     }
 
-    fn solve_part2(&self) -> usize {
+    fn solve_part2(&self) -> Result<usize, AocError> {
         let mut result = 0;
         let mut amps = vec![Intcode::new(&self.program); NBR_AMPS as usize];
         let phase_settings = (P2_PHASE_START..P2_PHASE_START + NBR_AMPS).collect::<Vec<isize>>();
@@ -80,7 +80,7 @@ impl InputData {
             'outer: loop {
                 for amp in amps.iter_mut() {
                     amp.input_value(out);
-                    let State::Output(o) = amp.run() else {
+                    let State::Output(o) = amp.run()? else {
                         break 'outer;
                     };
                     out = o;
@@ -88,7 +88,7 @@ impl InputData {
             }
             result = result.max(out);
         }
-        result as usize
+        Ok(result as usize)
     }
 }
 
@@ -111,30 +111,30 @@ mod tests {
     #[test]
     fn part1_official_1() {
         let solution_data: InputData = TEST_OFFICIAL_1.parse().unwrap();
-        assert_eq!(solution_data.solve_part1(), 43210);
+        assert_eq!(solution_data.solve_part1().unwrap(), 43210);
     }
 
     #[test]
     fn part1_official_2() {
         let solution_data: InputData = TEST_OFFICIAL_2.parse().unwrap();
-        assert_eq!(solution_data.solve_part1(), 54321);
+        assert_eq!(solution_data.solve_part1().unwrap(), 54321);
     }
 
     #[test]
     fn part1_official_3() {
         let solution_data: InputData = TEST_OFFICIAL_3.parse().unwrap();
-        assert_eq!(solution_data.solve_part1(), 65210);
+        assert_eq!(solution_data.solve_part1().unwrap(), 65210);
     }
 
     #[test]
     fn part2_official_4() {
         let solution_data: InputData = TEST_OFFICIAL_4.parse().unwrap();
-        assert_eq!(solution_data.solve_part2(), 139629729);
+        assert_eq!(solution_data.solve_part2().unwrap(), 139629729);
     }
 
     #[test]
     fn part2_official_5() {
         let solution_data: InputData = TEST_OFFICIAL_5.parse().unwrap();
-        assert_eq!(solution_data.solve_part2(), 18216);
+        assert_eq!(solution_data.solve_part2().unwrap(), 18216);
     }
 }

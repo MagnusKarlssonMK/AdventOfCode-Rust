@@ -30,7 +30,7 @@ impl InputData {
     fn get_keycode(&self, start_value: isize) -> Result<isize, AocError> {
         let mut computer = Intcode::new(&self.program);
         computer.input_value(start_value);
-        let State::Output(out) = computer.run() else {
+        let State::Output(out) = computer.run()? else {
             return Err(AocError::NoSolution);
         };
         Ok(out)
