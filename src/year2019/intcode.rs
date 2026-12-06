@@ -3,8 +3,9 @@
 //! Contains the implementation of the Intcode emulator.
 use std::collections::VecDeque;
 
-const ADD_MEMORY_SIZE: usize = 2_000;
+const ADD_MEMORY_SIZE: usize = 5_000;
 
+#[derive(Debug, PartialEq)]
 pub enum State {
     Input,
     Output(isize),
@@ -15,6 +16,8 @@ pub enum State {
 pub struct Intcode {
     /// Instruction pointer
     i_p: usize,
+    /// Relative base
+    base: isize,
     /// Program + memory
     program: Vec<isize>,
     /// Input mailbox
@@ -26,6 +29,7 @@ pub struct Intcode {
 enum ParameterMode {
     Position,
     Immediate,
+    RelativeBase,
 }
 
 impl ParameterMode {
@@ -33,6 +37,7 @@ impl ParameterMode {
         match n % 10 {
             0 => Self::Position,
             1 => Self::Immediate,
+            2 => Self::RelativeBase,
             _ => unreachable!(),
         }
     }
@@ -47,6 +52,7 @@ impl Intcode {
         let backup = prog.to_vec();
         Self {
             i_p: 0,
+            base: 0,
             program,
             input_buffer: VecDeque::new(),
             backup,
@@ -59,6 +65,7 @@ impl Intcode {
         self.program.extend_from_slice(&self.backup);
         self.program.resize(self.backup.len() + ADD_MEMORY_SIZE, 0);
         self.i_p = 0;
+        self.base = 0;
         self.input_buffer.clear();
     }
 
@@ -166,9 +173,19 @@ impl Intcode {
                     };
                     self.i_p += 4;
                 }
-                _ => {
+                9 => {
+                    // Adjust relative base
+                    let first_address = self.get_address(ParameterMode::from_int(op_code / 100), 1);
+                    self.base += self.program[first_address];
+                    self.i_p += 2;
+                }
+                99 => {
                     // Halt
                     break State::Halted;
+                }
+                _ => {
+                    // Unknown opcode
+                    panic!("Intcode: unknown opcode");
                 }
             }
         }
@@ -191,9 +208,11 @@ impl Intcode {
 
     #[inline]
     fn get_address(&self, mode: ParameterMode, offset: usize) -> usize {
+        let idx = self.i_p + offset;
         match mode {
-            ParameterMode::Position => self.program[self.i_p + offset] as usize,
-            ParameterMode::Immediate => self.i_p + offset,
+            ParameterMode::Position => self.program[idx] as usize,
+            ParameterMode::Immediate => idx,
+            ParameterMode::RelativeBase => (self.base + self.program[idx]) as usize,
         }
     }
 }
@@ -235,6 +254,18 @@ mod tests {
         testcpu.run();
         for (i, v) in [30, 1, 1, 4, 2, 5, 6, 0, 99].iter().enumerate() {
             assert_eq!(*v, testcpu.program[i]);
+        }
+    }
+
+    #[test]
+    fn day9_quine() {
+        let quine: [isize; 16] = [
+            109, 1, 204, -1, 1001, 100, 1, 100, 1008, 100, 16, 101, 1006, 101, 0, 99,
+        ];
+        let mut testcpu = Intcode::new(&quine);
+        for v in quine.iter() {
+            let out = testcpu.run();
+            assert_eq!(State::Output(*v), out);
         }
     }
 }
