@@ -11,10 +11,16 @@ pub enum State {
     Halted,
 }
 
+#[derive(Clone)]
 pub struct Intcode {
+    /// Instruction pointer
     i_p: usize,
+    /// Program + memory
     program: Vec<isize>,
+    /// Input mailbox
     input_buffer: VecDeque<isize>,
+    /// Program backup for rebooting
+    backup: Vec<isize>,
 }
 
 enum ParameterMode {
@@ -33,17 +39,30 @@ impl ParameterMode {
 }
 
 impl Intcode {
+    /// Creates a new Intcode computer loaded with the program given in `prog`.
     pub fn new(prog: &[isize]) -> Self {
         let mut program = Vec::with_capacity(prog.len() + ADD_MEMORY_SIZE);
         program.extend_from_slice(prog);
         program.resize(prog.len() + ADD_MEMORY_SIZE, 0);
+        let backup = prog.to_vec();
         Self {
             i_p: 0,
             program,
             input_buffer: VecDeque::new(),
+            backup,
         }
     }
 
+    /// Resets the program state to original
+    pub fn reboot(&mut self) {
+        self.program = Vec::with_capacity(self.backup.len() + ADD_MEMORY_SIZE);
+        self.program.extend_from_slice(&self.backup);
+        self.program.resize(self.backup.len() + ADD_MEMORY_SIZE, 0);
+        self.i_p = 0;
+        self.input_buffer.clear();
+    }
+
+    /// Runs the Intcode computer until it changes state.
     pub fn run(&mut self) -> State {
         loop {
             let op_code = self.program[self.i_p];
@@ -155,14 +174,17 @@ impl Intcode {
         }
     }
 
+    /// Puts an input value in the inbox of the computer.
     pub fn input_value(&mut self, val: isize) {
         self.input_buffer.push_back(val);
     }
 
+    /// Overwrites the specified position in memory with the given value.
     pub fn overwrite_pos(&mut self, pos: usize, val: isize) {
         self.program[pos] = val;
     }
 
+    /// Returns the current value at a certain position in memory.
     pub fn read_pos(&self, pos: usize) -> isize {
         self.program[pos]
     }

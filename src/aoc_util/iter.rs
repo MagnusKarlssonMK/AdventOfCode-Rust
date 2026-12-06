@@ -30,6 +30,25 @@ pub fn combinations<T: Clone>(arr: &[T], r: usize) -> Vec<Vec<T>> {
     result
 }
 
+pub fn permutations<T: Clone>(arr: &[T]) -> Vec<Vec<T>> {
+    let mut result = Vec::new();
+    let mut current = arr.to_vec();
+    permute_helper(&mut current, 0, &mut result);
+    result
+}
+
+fn permute_helper<T: Clone>(arr: &mut [T], start: usize, result: &mut Vec<Vec<T>>) {
+    if start == arr.len() {
+        result.push(arr.to_vec());
+        return;
+    }
+    for i in start..arr.len() {
+        arr.swap(start, i);
+        permute_helper(arr, start + 1, result);
+        arr.swap(start, i); // Backtrack
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
