@@ -1,150 +1,169 @@
 //! # 2026 day 7 - Lava Flows
 //!
-//! Part 2 idea not working; causes feedback loop when trying to look-up a node from an inverted node
-//! Probably need to have them in separate maps and prioitize the normal one.
-use crate::aoc_util::{error::AocError, point::Point};
+//! Part 1 alone is straightforward, since SHOVEL has a direct path to its location with regular
+//! pathfinding. The X for part 2 however is hidden much deeper, and only exists on the righthand
+//! side of the input, so regular pathfinding won't work.
+//!
+//! Instead this is solved by setting up the input as a set of linear equations, and then solve it
+//! with Gauss-Jordan elimination. In short:
+//!
+//! * A is at P1           => A = P1             [1  0  0]   [P1]
+//! * B is P2 from C       => B - C = P2      => [0  1 -1] = [P2]
+//! * C is between A and B => 2*C - A - B = 0    [2 -1 -1]   [ 0]
+//!
+//! Note that the system is under-determined as there are a few decoys in the input that be
+//! located, but they can safely be ignored.
+use crate::aoc_util::{error::AocError, frac::*, point::*};
 use std::{collections::HashMap, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
-    Ok((solution_data.solve_part1()?, solution_data.solve_part2()?))
+    let (p1, p2) = solution_data.solve()?;
+    Ok((p1, p2))
 }
 
-impl Point {
-    #[inline]
-    fn halfway(&self, other: &Point) -> Point {
-        let x = self.x + (other.x - self.x) / 2;
-        let y = self.y + (other.y - self.y) / 2;
-        Point { x, y }
-    }
-}
-
-#[derive(Clone)]
-enum Location {
-    At(Point),
-    From(Point, String),
-    Between(String, String),
-    /// 'Inverted' Between: a is between b and c -> c = Surrounding(a, b) and b = Surrounding(a, c)
-    Surrounding(String, String),
-}
-
-impl FromStr for Location {
-    type Err = AocError;
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.split_whitespace().collect::<Vec<_>>().as_slice() {
-            ["is", "at", p] => Ok(Self::At(p.parse()?)),
-            ["is", p, "from", loc] => Ok(Self::From(p.parse()?, loc.to_string())),
-            ["is", "between", loc1, "and", loc2] => {
-                Ok(Self::Between(loc1.to_string(), loc2.to_string()))
-            }
-            _ => Err(AocError::Invalid(format!("invalid location: {s}"))),
-        }
-    }
-}
-
-impl Location {
-    fn inverted(&self, from_loc: &str) -> Vec<(String, Location)> {
-        let mut result = Vec::new();
-        match self {
-            Location::At(_) => (),
-            Location::From(p, loc) => result.push((
-                loc.to_string(),
-                Location::From(Point { x: -p.x, y: -p.y }, from_loc.to_string()),
-            )),
-            Location::Between(loc1, loc2) => {
-                result.push((
-                    loc1.to_string(),
-                    Location::Surrounding(from_loc.to_string(), loc2.to_string()),
-                ));
-                result.push((
-                    loc2.to_string(),
-                    Location::Surrounding(from_loc.to_string(), loc1.to_string()),
-                ));
-            }
-            Location::Surrounding(_, _) => (),
-        }
-        result
-    }
+#[derive(Clone, Debug)]
+struct Equation {
+    lhs: HashMap<usize, Frac>, // name id, multiplier
+    rhs: HashMap<usize, Frac>, // point index, multiplier
 }
 
 struct InputData {
-    locations: HashMap<String, Location>,
+    equations: Vec<Equation>,
+    name_ids: HashMap<String, usize>,
+    points: Vec<Point>,
 }
 
 impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        fn parse_location(s: &str) -> Result<(String, Location), AocError> {
-            let (a, b) = s
-                .split_once(' ')
-                .ok_or_else(|| AocError::Invalid(format!("invalid location: {s}")))?;
-            Ok((a.to_string(), b.parse()?))
-        }
-        let base_locations: HashMap<_, _> =
-            s.lines().map(parse_location).collect::<Result<_, _>>()?;
-        let mut locations = HashMap::new();
-        for (k, v) in &base_locations {
-            locations.insert(k.to_string(), v.clone());
-            for (_a, _b) in v.inverted(k) {
-                //locations.insert(a, b);
+        let mut name_ids = HashMap::new();
+        let mut points = Vec::new();
+        let mut add_name = |name: &str| {
+            if let Some(id) = name_ids.get(name) {
+                *id
+            } else {
+                let id = name_ids.len();
+                name_ids.insert(name.to_string(), id);
+                id
+            }
+        };
+        let mut add_point = |p: &Point| {
+            if let Some(idx) = points.iter().position(|x| x == p) {
+                idx
+            } else {
+                let id = points.len();
+                points.push(*p);
+                id
+            }
+        };
+        let mut equations = Vec::new();
+        for line in s.lines() {
+            match line.split_whitespace().collect::<Vec<_>>().as_slice() {
+                [n1, "is", "at", p] => {
+                    let id1 = add_name(n1);
+                    let point = add_point(&p.parse()?);
+                    equations.push(Equation {
+                        lhs: HashMap::from([(id1, Frac::from(1))]),
+                        rhs: HashMap::from([(point, Frac::from(1))]),
+                    });
+                }
+                [n1, "is", p, "from", n2] => {
+                    let id1 = add_name(n1);
+                    let id2 = add_name(n2);
+                    let point = add_point(&p.parse()?);
+                    equations.push(Equation {
+                        lhs: HashMap::from([(id1, Frac::from(1)), (id2, Frac::from(-1))]),
+                        rhs: HashMap::from([(point, Frac::from(1))]),
+                    });
+                }
+                [n1, "is", "between", n2, "and", n3] => {
+                    let id1 = add_name(n1);
+                    let id2 = add_name(n2);
+                    let id3 = add_name(n3);
+                    equations.push(Equation {
+                        lhs: HashMap::from([
+                            (id1, Frac::from(2)),
+                            (id2, Frac::from(-1)),
+                            (id3, Frac::from(-1)),
+                        ]),
+                        rhs: HashMap::new(),
+                    });
+                }
+                _ => {
+                    return Err(AocError::Invalid(format!("invalid location: {line}")));
+                }
             }
         }
-        Ok(Self { locations })
+        Ok(Self {
+            equations,
+            name_ids,
+            points,
+        })
     }
 }
 
 impl InputData {
-    fn find_coordinates(
-        &self,
-        needle: &str,
-        seen: &mut HashMap<String, Point>,
-    ) -> Result<Point, AocError> {
-        if let Some(p) = seen.get(needle) {
-            return Ok(*p);
-        }
-        match self.locations.get(needle) {
-            Some(Location::At(p)) => {
-                seen.insert(needle.to_string(), *p);
-                Ok(*p)
+    fn solve(&self) -> Result<(String, String), AocError> {
+        let eq = self.reduce();
+        let p1 = self.locate(&eq, "SHOVEL")?;
+        let p2 = self.locate(&eq, "X")?;
+        Ok((p1, p2))
+    }
+
+    fn reduce(&self) -> Vec<Equation> {
+        let mut eq = self.equations.clone();
+        eq.sort_unstable_by_key(|x| x.lhs.len()); // Make sure all the "... is at..." comes first.
+        for i in 0..eq.len() {
+            // Pivot: any variable left in the row. A row without variables is redundant / contradictory and thus skipped
+            let Some((&pivot, &coef)) = eq[i].lhs.iter().min_by_key(|(k, _)| **k) else {
+                continue;
+            };
+
+            // Normalize
+            let Equation { lhs, rhs } = &mut eq[i];
+            for v in lhs.values_mut().chain(rhs.values_mut()) {
+                *v = *v / coef;
             }
-            Some(Location::From(p, loc)) => {
-                let a = self.find_coordinates(loc, seen)?;
-                let result = *p + a;
-                seen.insert(needle.to_string(), result);
-                Ok(result)
-            }
-            Some(Location::Between(loc1, loc2)) => {
-                let a = self.find_coordinates(loc1, seen)?;
-                let b = self.find_coordinates(loc2, seen)?;
-                let result = a.halfway(&b);
-                seen.insert(needle.to_string(), result);
-                Ok(result)
-            }
-            Some(Location::Surrounding(loc1, loc2)) => {
-                let a = self.find_coordinates(loc1, seen)?;
-                let b = self.find_coordinates(loc2, seen)?;
-                // 'a' is the midpoint between b and the wanted position
-                let result = Point {
-                    x: 2 * a.x - b.x,
-                    y: 2 * a.y - b.y,
+            let row = eq[i].clone();
+
+            // Clear the pivot from every other equation
+            for (j, other) in eq.iter_mut().enumerate() {
+                if i == j {
+                    continue;
+                }
+                let Some(&f) = other.lhs.get(&pivot) else {
+                    continue;
                 };
-                seen.insert(needle.to_string(), result);
-                Ok(result)
+                for (side, row_side) in [(&mut other.lhs, &row.lhs), (&mut other.rhs, &row.rhs)] {
+                    for (k, v) in row_side {
+                        *side.entry(*k).or_insert(Frac::ZERO) -= f * *v;
+                    }
+                    side.retain(|_, v| !v.is_zero());
+                }
             }
-            None => Err(AocError::NoSolution),
         }
+        eq
     }
 
-    fn solve_part1(&self) -> Result<String, AocError> {
-        let p = self.find_coordinates("SHOVEL", &mut HashMap::new())?;
-        //let p = Point::new(-1, -1);
-        Ok(p.to_string())
-    }
-
-    fn solve_part2(&self) -> Result<String, AocError> {
-        //let p = self.find_coordinates("X", &mut HashMap::new())?;
-        let p = Point::new(-1, -1);
-        Ok(p.to_string())
+    fn locate(&self, eq: &[Equation], name: &str) -> Result<String, AocError> {
+        let id = *self.name_ids.get(name).ok_or(AocError::NoSolution)?;
+        // Fully solved only if tthe row contains just this variable
+        let row = eq
+            .iter()
+            .find(|e| e.lhs.len() == 1 && e.lhs.contains_key(&id))
+            .ok_or(AocError::NoSolution)?;
+        let (mut x, mut y) = (Frac::ZERO, Frac::ZERO);
+        for (idx, mult) in &row.rhs {
+            x += *mult * Frac::from(self.points[*idx].x);
+            y += *mult * Frac::from(self.points[*idx].y);
+        }
+        match (x.to_integer(), y.to_integer()) {
+            (Some(x), Some(y)) => Ok(format!("{x},{y}")),
+            _ => Err(AocError::Invalid(format!(
+                "{name} is not at an integer location: {x}, {y}"
+            ))),
+        }
     }
 }
 
@@ -164,12 +183,8 @@ D is between E and B";
     #[test]
     fn part1_official_1() {
         let solution_data: InputData = TEST_OFFICIAL_1.parse().unwrap();
-        assert_eq!(solution_data.solve_part1().unwrap(), "10185,13797");
-    }
-
-    #[test]
-    fn part2_official_1() {
-        let solution_data: InputData = TEST_OFFICIAL_1.parse().unwrap();
-        assert_eq!(solution_data.solve_part2().unwrap(), "2");
+        let eq = solution_data.reduce();
+        assert_eq!(solution_data.locate(&eq, "SHOVEL").unwrap(), "10185,13797");
+        assert_eq!(solution_data.locate(&eq, "X"), Err(AocError::NoSolution));
     }
 }

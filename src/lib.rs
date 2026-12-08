@@ -6,6 +6,7 @@ use std::time::Instant;
 
 pub mod aoc_util {
     pub mod error;
+    pub mod frac;
     pub mod grid;
     pub mod iter;
     pub mod math;
