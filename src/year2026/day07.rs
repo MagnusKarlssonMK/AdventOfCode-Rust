@@ -1,18 +1,18 @@
 //! # 2026 day 7 - Lava Flows
 //!
-//! Part 1 alone is straightforward, since SHOVEL has a direct path to its location with regular
-//! pathfinding. The X for part 2 however is hidden much deeper, and only exists on the righthand
+//! Part 1 alone is straightforward, since `SHOVEL` has a direct path to its location with regular
+//! pathfinding. The `X` for part 2 however is hidden much deeper, and only exists on the righthand
 //! side of the input, so regular pathfinding won't work.
 //!
 //! Instead this is solved by setting up the input as a set of linear equations, and then solve it
-//! with Gauss-Jordan elimination. In short:
+//! with Gauss-Jordan elimination of a sparse-row matrix. In short:
 //!
 //! * A is at P1           => A = P1             [1  0  0]   [P1]
 //! * B is P2 from C       => B - C = P2      => [0  1 -1] = [P2]
 //! * C is between A and B => 2*C - A - B = 0    [2 -1 -1]   [ 0]
 //!
-//! Note that the system is under-determined as there are a few decoys in the input that be
-//! located, but they can safely be ignored.
+//! Note that the system is under-determined, as there are a few decoys in the input that can't be
+//! located, but those can safely be ignored.
 use crate::aoc_util::{error::AocError, frac::*, point::*};
 use std::{collections::HashMap, str::FromStr};
 
