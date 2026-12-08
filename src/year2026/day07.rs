@@ -7,9 +7,9 @@
 //! Instead this is solved by setting up the input as a set of linear equations, and then solve it
 //! with Gauss-Jordan elimination of a sparse-row matrix. In short:
 //!
-//! * A is at P1           => A = P1             [1  0  0]   [P1]
-//! * B is P2 from C       => B - C = P2      => [0  1 -1] = [P2]
-//! * C is between A and B => 2*C - A - B = 0    [2 -1 -1]   [ 0]
+//! * A is at P1           => A = P1             [ 1  0  0]   [P1]
+//! * B is P2 from C       => B - C = P2      => [ 0  1 -1] = [P2]
+//! * C is between A and B => 2*C - A - B = 0    [-1 -1  2]   [ 0]
 //!
 //! Note that the system is under-determined, as there are a few decoys in the input that can't be
 //! located, but those can safely be ignored.
