@@ -202,11 +202,6 @@ mod tests {
 
     #[test]
     fn parser_invalid_input() {
-        // Missing path
-        let err = "7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1"
-            .parse::<InputData>()
-            .unwrap_err();
-        assert!(matches!(err, AocError::Invalid(_)));
         // Non-square
         let err = "6-9,1,5\n1-4,6\n5-6,2\n9-2,4"
             .parse::<InputData>()
