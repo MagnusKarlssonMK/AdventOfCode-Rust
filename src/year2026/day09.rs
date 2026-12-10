@@ -265,10 +265,10 @@ impl LoopSolver {
                         ConnState::Connects
                     };
                     for d in 0..4 {
-                        if let Some((e, _)) = self.edge(i, d) {
-                            if edges[e] == ConnState::Unknown {
-                                edges[e] = new_state;
-                            }
+                        if let Some((e, _)) = self.edge(i, d)
+                            && edges[e] == ConnState::Unknown
+                        {
+                            edges[e] = new_state;
                         }
                     }
                     changed = true;
