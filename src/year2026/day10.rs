@@ -34,7 +34,7 @@ struct Robot {
 impl Robot {
     fn from_grid(grid: &Grid<bool>, start: Point, shelters: &[Point]) -> Result<Self, AocError> {
         let mut cells = Vec::new();
-        let mut index: std::collections::HashMap<Point, u16> = std::collections::HashMap::new();
+        let mut index = FastHashMap::default();
         let mut queue = VecDeque::new();
 
         index.insert(start, 0u16);
