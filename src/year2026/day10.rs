@@ -9,12 +9,8 @@
 //! This is then used to trivially get the answer for part 1. For part 2, it can be used for an A*
 //! search with the current position of each robot as state, and the heuristic is the largest of
 //! the minimum distances to target for all robots.
-use crate::aoc_util::{error::AocError, grid::Grid, point::*};
-use std::{
-    cmp::Reverse,
-    collections::{BinaryHeap, HashSet, VecDeque},
-    str::FromStr,
-};
+use crate::aoc_util::{error::AocError, grid::Grid, hash::*, point::*};
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -179,35 +175,48 @@ impl Region {
             })
         };
 
-        let mut queue: BinaryHeap<Reverse<(u16, u16, [u16; MAX_ROBOTS])>> = BinaryHeap::new();
-        let mut seen: HashSet<[u16; MAX_ROBOTS]> = HashSet::new();
+        // The heuristic never changes by more than 1 per instruction, so f = steps + h never
+        // decreases and thus the open set can be a simple bucket queue indexed by f.
+        let mut buckets: Vec<Vec<([u16; MAX_ROBOTS], u16)>> = vec![vec![(start, 0)]];
+        // Fewest instructions found so far to reach each state
+        let mut best: FastHashMap<[u16; MAX_ROBOTS], u16> = FastHashMap::default();
+        best.insert(start, 0);
+        let mut f = heuristic(&start) as usize;
+        if buckets.len() <= f {
+            buckets.resize_with(f + 1, Vec::new);
+            buckets[f].push((start, 0));
+            buckets[0].clear();
+        }
 
-        let h0 = heuristic(&start);
-        seen.insert(start);
-        queue.push(Reverse((h0, 0, start)));
-
-        while let Some(Reverse((_, steps, state))) = queue.pop() {
+        while f < buckets.len() {
+            let Some((state, steps)) = buckets[f].pop() else {
+                f += 1;
+                continue;
+            };
+            if best[&state] < steps {
+                continue; // stale entry; a shorter path to this state was found later
+            }
             if state[..n] == goal[..n] {
                 return Ok(steps as u64);
             }
 
             for dir in 0..4 {
                 let mut next_state = state;
-                let mut changed = false;
-                for (i, comp) in self.robots.iter().enumerate().take(n) {
-                    let ns = comp.next[state[i] as usize][dir];
-                    if ns != next_state[i] {
-                        changed = true;
-                    }
-                    next_state[i] = ns;
+                for (i, comp) in self.robots.iter().enumerate() {
+                    next_state[i] = comp.next[state[i] as usize][dir];
                 }
-                if !changed {
+                let next_steps = steps + 1;
+                if next_state == state {
                     continue;
                 }
-                if seen.insert(next_state) {
-                    let h = heuristic(&next_state);
-                    let next_steps = steps + 1;
-                    queue.push(Reverse((next_steps + h, next_steps, next_state)));
+                let entry = best.entry(next_state).or_insert(u16::MAX);
+                if next_steps < *entry {
+                    *entry = next_steps;
+                    let next_f = next_steps as usize + heuristic(&next_state) as usize;
+                    if buckets.len() <= next_f {
+                        buckets.resize_with(next_f + 1, Vec::new);
+                    }
+                    buckets[next_f].push((next_state, next_steps));
                 }
             }
         }
