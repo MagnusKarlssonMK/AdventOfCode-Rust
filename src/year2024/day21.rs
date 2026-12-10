@@ -5,9 +5,9 @@
 //! Part 2 counts repeated subsequences in a `HashMap` so the exponentially growing sequences
 //! never need to be materialised. Each final length is multiplied by the code's numeric value.
 use crate::aoc_util::error::{AocError, OptionExt};
+use crate::aoc_util::hash::FastHashMap;
 use crate::aoc_util::point::*;
 use std::cmp::Ordering;
-use std::collections::HashMap;
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -22,14 +22,14 @@ const NUMPAD: &str = "789\n456\n123\n.0A";
 const DIRPAD: &str = ".^A\n<v>";
 
 struct Keypad {
-    keys: HashMap<char, Point>,
-    positions: HashMap<Point, char>,
+    keys: FastHashMap<char, Point>,
+    positions: FastHashMap<Point, char>,
 }
 
 impl Keypad {
     fn new(s: &str) -> Self {
-        let mut keys = HashMap::new();
-        let mut positions = HashMap::new();
+        let mut keys = FastHashMap::default();
+        let mut positions = FastHashMap::default();
         for (y, line) in s.lines().enumerate() {
             for (x, c) in line.chars().enumerate().filter(|(_, ch)| *ch != '.') {
                 keys.insert(c, Point::new(x as i32, y as i32));
@@ -49,8 +49,8 @@ impl Keypad {
         Ok(result)
     }
 
-    fn get_commands_counter(&self, path: &[char]) -> Result<HashMap<Vec<char>, u64>, AocError> {
-        let mut result = HashMap::new();
+    fn get_commands_counter(&self, path: &[char]) -> Result<FastHashMap<Vec<char>, u64>, AocError> {
+        let mut result = FastHashMap::default();
         let mut current = 'A';
         for next in path.iter() {
             let subpath = self.get_step(current, *next)?;
@@ -157,14 +157,18 @@ impl InputData {
             .iter()
             .map(|code| num_pad.get_commands(&code.keys))
             .collect::<Result<_, _>>()?;
-        let mut seq_counter: Vec<HashMap<Vec<char>, u64>> = num_seqs
+        let mut seq_counter: Vec<FastHashMap<Vec<char>, u64>> = num_seqs
             .iter()
-            .map(|s| HashMap::from([(s.clone(), 1)]))
+            .map(|s| {
+                let mut m = FastHashMap::default();
+                m.insert(s.clone(), 1);
+                m
+            })
             .collect();
         for _ in 0..25 {
             let mut new_seqs = Vec::new();
             for rc in seq_counter {
-                let mut new_seq = HashMap::new();
+                let mut new_seq = FastHashMap::default();
                 for (sub_seq, qty) in rc {
                     for (k, v) in dir_pad.get_commands_counter(&sub_seq)? {
                         new_seq

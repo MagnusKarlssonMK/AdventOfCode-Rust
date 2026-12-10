@@ -23,8 +23,11 @@
 //!
 //! Range endpoints are parsed once into `u64`; digit counts and leading blocks are derived
 //! arithmetically instead of repeatedly slicing and re-parsing the original strings.
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::{collections::HashSet, str::FromStr};
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashSet,
+};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -79,7 +82,7 @@ fn get_invalid(start: u64, stop: u64) -> u64 {
 }
 
 fn get_multiple_invalid(start: u64, stop: u64) -> u64 {
-    let mut invalid = HashSet::new();
+    let mut invalid = FastHashSet::default();
     for parts in 2..=digits(stop) {
         let mut next_part = initial_part(start, parts);
         while let Some(candidate) = repeated(next_part, parts, digits(next_part)) {

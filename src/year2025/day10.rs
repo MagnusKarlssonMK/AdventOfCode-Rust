@@ -15,11 +15,11 @@
 //! Uses a recursive approach, inspired by
 //! [this idea](https://www.reddit.com/r/adventofcode/comments/1pk87hl/2025_day_10_part_2_bifurcate_your_way_to_victory/).
 //! The solution map is used again here to avoid recalculating the same solutions over and over.
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::{
-    collections::{HashMap, VecDeque},
-    str::FromStr,
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashMap,
 };
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -33,7 +33,7 @@ struct Machine {
     light_diagram: u32,
     buttons: Vec<u32>,
     joltage: Vec<u32>,
-    solution_map: HashMap<u32, Vec<u32>>,
+    solution_map: FastHashMap<u32, Vec<u32>>,
 }
 
 impl FromStr for Machine {
@@ -103,7 +103,7 @@ impl FromStr for Machine {
         }
 
         // Build a map of button press solutions for every possible target mask
-        let mut solution_map: HashMap<u32, Vec<u32>> = HashMap::new();
+        let mut solution_map: FastHashMap<u32, Vec<u32>> = FastHashMap::default();
         let mut queue = VecDeque::from([(0, 0)]);
         while let Some((target_mask, buttons_pressed)) = queue.pop_front() {
             solution_map
@@ -295,7 +295,7 @@ mod tests {
                 light_diagram: 1,
                 buttons: vec![],
                 joltage: vec![1],
-                solution_map: HashMap::new(),
+                solution_map: FastHashMap::default(),
             }],
         };
         assert_eq!(data.solve_part1(), Err(AocError::NoSolution));

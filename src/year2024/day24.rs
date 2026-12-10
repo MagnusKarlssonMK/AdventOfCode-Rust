@@ -17,11 +17,11 @@
 //! - A correct OR gate can never connect to another OR gate.
 //! - Except for the first XOR, a correct XOR will connect to another XOR, which in turn connects
 //!   to output.
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::{
-    collections::{HashMap, HashSet, VecDeque},
-    str::FromStr,
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::{FastHashMap, FastHashSet},
 };
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data = InputData::try_from(input)?;
@@ -123,7 +123,7 @@ impl<'a> TryFrom<&'a str> for InputData<'a> {
 
 impl InputData<'_> {
     fn solve_part1(&self) -> u64 {
-        let mut wires: HashMap<&str, u64> = HashMap::new();
+        let mut wires: FastHashMap<&str, u64> = FastHashMap::default();
         self.initial_values.iter().for_each(|(iv_name, iv_val)| {
             wires.insert(iv_name, *iv_val);
         });
@@ -150,7 +150,7 @@ impl InputData<'_> {
     }
 
     fn solve_part2(&self) -> String {
-        let mut input_types = HashSet::new();
+        let mut input_types = FastHashSet::default();
         let mut max_z = "z00";
         for gate in self.gates.iter() {
             input_types.insert((gate.in_a, &gate.op));

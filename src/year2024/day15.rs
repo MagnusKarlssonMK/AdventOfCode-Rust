@@ -17,12 +17,10 @@
 use crate::aoc_util::{
     error::{AocError, OptionExt},
     grid::*,
+    hash::FastHashSet,
     point::*,
 };
-use std::{
-    collections::{HashSet, VecDeque},
-    str::FromStr,
-};
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -85,7 +83,7 @@ impl Grid<char> {
         }
     }
 
-    fn move_double(&mut self, pos: &HashSet<Point>, dir: &Point) {
+    fn move_double(&mut self, pos: &FastHashSet<Point>, dir: &Point) {
         let mut queue = VecDeque::from_iter(pos.iter());
         while let Some(&from_point) = queue.front() {
             // Move the elements that have empty space on top, keep rotating the queue
@@ -102,7 +100,7 @@ impl Grid<char> {
         }
     }
 
-    fn check_double(&self, pos: &Point, dir: &Point, checked: &mut HashSet<Point>) -> bool {
+    fn check_double(&self, pos: &Point, dir: &Point, checked: &mut FastHashSet<Point>) -> bool {
         checked.insert(*pos);
         let nextpos = *pos + *dir;
         match self.get_element(&nextpos) {
@@ -183,7 +181,7 @@ impl InputData {
                     robot_pos += *mv_dir;
                 }
             } else {
-                let mut checked: HashSet<Point> = HashSet::new();
+                let mut checked: FastHashSet<Point> = FastHashSet::default();
                 // First need to do a recursive check to see if the move is possible
                 // before actually moving anything with a recursive move
                 if bumped_grid.check_double(&robot_pos, mv_dir, &mut checked) {

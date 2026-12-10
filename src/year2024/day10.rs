@@ -6,11 +6,8 @@
 //! answer to part 2 is given by the number of times the number 9 is found, and the answer to
 //! part 1 by throwing all the points found for each trailhead into a hashset and then calculating
 //! its length.
-use crate::aoc_util::{error::*, grid::*, point::*};
-use std::{
-    collections::{HashSet, VecDeque},
-    str::FromStr,
-};
+use crate::aoc_util::{error::*, grid::*, hash::FastHashSet, point::*};
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data = InputData::from_str(input)?;
@@ -44,7 +41,7 @@ impl InputData {
         let mut totalscore = 0;
         let mut totalrating = 0;
         for head in &self.trailheads {
-            let mut peaks = HashSet::new();
+            let mut peaks = FastHashSet::default();
             let mut queue: VecDeque<_> = VecDeque::from([(*head, 0)]);
             while let Some((current, value)) = queue.pop_front() {
                 if value == 9 {

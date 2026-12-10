@@ -9,8 +9,8 @@
 //! ## Part 2
 //!
 //! Run the simulation until all robots are in unique positions with no overlap.
-use crate::aoc_util::{error::AocError, point::*};
-use std::{collections::HashSet, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashSet, point::*};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -83,7 +83,8 @@ impl InputData {
     }
 
     fn solve_part2(&self) -> usize {
-        let mut points: HashSet<Point> = HashSet::with_capacity(self.robots.len());
+        let mut points: FastHashSet<Point> =
+            FastHashSet::with_capacity_and_hasher(self.robots.len(), Default::default());
         let mut time = 0;
         let mut overlap = true;
         while overlap {

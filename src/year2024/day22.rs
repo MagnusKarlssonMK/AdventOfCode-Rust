@@ -6,12 +6,10 @@
 //! merged afterwards; sequences are packed into `u32` keys to avoid allocating per change.
 use crate::aoc_util::{
     error::{AocError, OptionExt},
+    hash::{FastHashMap, FastHashSet},
     thread::*,
 };
-use std::{
-    collections::{HashMap, HashSet},
-    str::FromStr,
-};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -36,12 +34,12 @@ impl FromStr for InputData {
 }
 
 /// Deltas are in -9..=9, so four of them pack into a `u32` base-19 key (19^4 = 130_321).
-type Bananas = HashMap<u32, isize>;
+type Bananas = FastHashMap<u32, isize>;
 
 impl InputData {
     fn solve(&self) -> Result<(u64, isize), AocError> {
         let results: Vec<(u64, Bananas)> = spawn_jobs(self.secret_numbers.clone(), |numbers| {
-            let mut bananas = Bananas::new();
+            let mut bananas = Bananas::default();
             let total: u64 = numbers
                 .into_iter()
                 .map(|secret| process_secret(secret, &mut bananas))
@@ -50,7 +48,7 @@ impl InputData {
         });
 
         let p1: u64 = results.iter().map(|(total, _)| *total).sum();
-        let mut bananas = Bananas::new();
+        let mut bananas = Bananas::default();
         for (_, partial) in results {
             for (key, value) in partial {
                 *bananas.entry(key).or_default() += value;
@@ -62,7 +60,7 @@ impl InputData {
 }
 
 fn process_secret(secret: u64, bananas: &mut Bananas) -> u64 {
-    let mut seen = HashSet::new();
+    let mut seen = FastHashSet::default();
     let mut changes = [0isize; 4];
     let mut next = secret;
     let mut last_price = (next % 10) as isize;

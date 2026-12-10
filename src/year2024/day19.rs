@@ -1,8 +1,10 @@
 //! # 2024 day 19 - Linen Layout
 //!
 //! Recursive solution with memo, solving both parts in one go.
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::collections::HashMap;
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashMap,
+};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data = InputData::try_from(input)?;
@@ -28,7 +30,7 @@ impl<'a> TryFrom<&'a str> for InputData<'a> {
 
 impl InputData<'_> {
     fn solve(&self) -> (usize, u64) {
-        let mut seen = HashMap::new();
+        let mut seen = FastHashMap::default();
         let mut possible = 0;
         let total = self.designs.iter().fold(0, |acc, d| {
             let count = self.process_designs(&mut seen, d);
@@ -38,7 +40,7 @@ impl InputData<'_> {
         (possible, total)
     }
 
-    fn process_designs<'b>(&self, seen: &mut HashMap<&'b str, u64>, design: &'b str) -> u64 {
+    fn process_designs<'b>(&self, seen: &mut FastHashMap<&'b str, u64>, design: &'b str) -> u64 {
         if design.is_empty() {
             1
         } else if let Some(cache) = seen.get(design) {

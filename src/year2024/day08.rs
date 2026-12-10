@@ -5,11 +5,13 @@
 //! points are outside the grid. Add those antinode-points to hashsets and determine the answers to
 //! the respective part from their final lengths. Remember that also the original nodes needs to be
 //! included for the part2 calculation.
-use crate::aoc_util::{error::AocError, grid::Grid, point::*};
-use std::{
-    collections::{HashMap, HashSet},
-    str::FromStr,
+use crate::aoc_util::{
+    error::AocError,
+    grid::Grid,
+    hash::{FastHashMap, FastHashSet},
+    point::*,
 };
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -33,7 +35,7 @@ impl Point {
 }
 
 struct InputData {
-    antennas: HashMap<char, Vec<Point>>,
+    antennas: FastHashMap<char, Vec<Point>>,
     map_width: usize,
     map_height: usize,
 }
@@ -42,7 +44,7 @@ impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let grid = Grid::parse(s);
-        let mut antennas = HashMap::new();
+        let mut antennas = FastHashMap::default();
         for (p, &c) in grid.enumerate_points_where(|c| *c != '.') {
             antennas.entry(c).or_insert_with(Vec::new).push(p);
         }
@@ -56,8 +58,8 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve(&self) -> (usize, usize) {
-        let mut antinodes = HashSet::new();
-        let mut antinodes_w_harmonics = HashSet::new();
+        let mut antinodes = FastHashSet::default();
+        let mut antinodes_w_harmonics = FastHashSet::default();
         for points in self.antennas.values() {
             for (i, p1) in points.iter().enumerate() {
                 for p2 in points.iter().skip(i + 1) {

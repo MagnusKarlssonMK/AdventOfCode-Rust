@@ -5,8 +5,8 @@
 //! same value, the stones are stored in a hash-map rather than a vector, with the stone's number
 //! as key and number of stones with that number as value. Despite the desceptive description, the
 //! order of the stones is actually not important!
-use crate::aoc_util::error::AocError;
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashMap};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -32,7 +32,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve(&self, blinks1: usize, blinks2: usize) -> (u64, u64) {
-        let mut stones: HashMap<u64, u64> = HashMap::new();
+        let mut stones: FastHashMap<u64, u64> = FastHashMap::default();
         for n in &self.stones {
             stones.entry(*n).and_modify(|v| *v += 1).or_insert(1);
         }
@@ -53,8 +53,8 @@ impl InputData {
     }
 }
 
-fn blink(stones: &HashMap<u64, u64>) -> HashMap<u64, u64> {
-    let mut newstones = HashMap::new();
+fn blink(stones: &FastHashMap<u64, u64>) -> FastHashMap<u64, u64> {
+    let mut newstones = FastHashMap::default();
     for (stone, val) in stones.iter() {
         if *stone == 0 {
             newstones

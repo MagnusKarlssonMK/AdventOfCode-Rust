@@ -8,8 +8,10 @@
 //!
 //! Similar solution as in part 1, but now also passing along whether or not "fft" and "dac"
 //! have been found in the recursion.
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::collections::HashMap;
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashMap,
+};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data = InputData::try_from(input)?;
@@ -20,13 +22,13 @@ pub fn solve(input: &str) -> Result<(String, String), AocError> {
 }
 
 struct InputData<'a> {
-    tree: HashMap<&'a str, Vec<&'a str>>,
+    tree: FastHashMap<&'a str, Vec<&'a str>>,
 }
 
 impl<'a> TryFrom<&'a str> for InputData<'a> {
     type Error = AocError;
     fn try_from(s: &'a str) -> Result<Self, Self::Error> {
-        let mut tree = HashMap::new();
+        let mut tree = FastHashMap::default();
         for line in s.lines() {
             let (left, right) = line.split_once(": ").ctx("expected 'key: destinations'")?;
             if left.is_empty() || left.chars().any(char::is_whitespace) {
@@ -42,7 +44,7 @@ impl<'a> TryFrom<&'a str> for InputData<'a> {
 }
 
 impl<'a> InputData<'a> {
-    fn find_nbr_paths_straight(&self, key: &'a str, seen: &mut HashMap<&'a str, u64>) -> u64 {
+    fn find_nbr_paths_straight(&self, key: &'a str, seen: &mut FastHashMap<&'a str, u64>) -> u64 {
         if key == "out" {
             return 1;
         }
@@ -64,7 +66,7 @@ impl<'a> InputData<'a> {
     fn find_nbr_paths_fft_dac(
         &self,
         key: &'a str,
-        seen: &mut HashMap<(&'a str, bool, bool), u64>,
+        seen: &mut FastHashMap<(&'a str, bool, bool), u64>,
         fft: bool,
         dac: bool,
     ) -> u64 {
@@ -90,12 +92,12 @@ impl<'a> InputData<'a> {
     }
 
     fn solve_part1(&self) -> u64 {
-        let mut seen = HashMap::new();
+        let mut seen = FastHashMap::default();
         self.find_nbr_paths_straight("you", &mut seen)
     }
 
     fn solve_part2(&self) -> u64 {
-        let mut seen = HashMap::new();
+        let mut seen = FastHashMap::default();
         self.find_nbr_paths_fft_dac("svr", &mut seen, false, false)
     }
 }

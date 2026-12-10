@@ -11,9 +11,10 @@
 //! its stored distance matches the reverse step (cost - 1 for a move, cost - 1000 for a turn).
 //! The union of positions visited across all such paths is the set of good seats.
 use crate::aoc_util::error::{AocError, OptionExt};
+use crate::aoc_util::hash::FastHashSet;
 use crate::aoc_util::{grid::*, point::*};
 use std::cmp::Ordering;
-use std::collections::{BinaryHeap, HashSet, VecDeque};
+use std::collections::{BinaryHeap, VecDeque};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -119,7 +120,7 @@ impl InputData {
             }
         }
 
-        let mut best_seats: HashSet<Point> = HashSet::new();
+        let mut best_seats: FastHashSet<Point> = FastHashSet::default();
         let mut queue = VecDeque::new();
         for d in NEIGHBORS_STRAIGHT.iter() {
             if dist[self.maze.get_index(&self.exit)][d.dir_to_idx()] == fastest {

@@ -14,12 +14,10 @@
 use crate::aoc_util::{
     error::{AocError, OptionExt},
     grid::Grid,
+    hash::{FastHashMap, FastHashSet},
     point::*,
 };
-use std::{
-    collections::{HashMap, HashSet},
-    str::FromStr,
-};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -59,11 +57,15 @@ impl InputData {
                 guard = next_point;
             }
         }
-        let visited: HashSet<Point> = base_path.iter().map(|(p, _)| *p).collect();
+        let visited: FastHashSet<Point> = base_path.iter().map(|(p, _)| *p).collect();
 
         // Build the jump table
-        let mut jump_table: Vec<HashMap<Point, (Point, bool)>> =
-            self.grid.elements.iter().map(|_| HashMap::new()).collect();
+        let mut jump_table: Vec<FastHashMap<Point, (Point, bool)>> = self
+            .grid
+            .elements
+            .iter()
+            .map(|_| FastHashMap::default())
+            .collect();
 
         for d in NEIGHBORS_STRAIGHT {
             for (i, c) in self.grid.elements.iter().enumerate() {
@@ -88,7 +90,7 @@ impl InputData {
         }
 
         let mut p2 = 0;
-        let mut obstacles_tried = HashSet::new();
+        let mut obstacles_tried = FastHashSet::default();
         for w in base_path.windows(2) {
             let (mut cp, mut cd) = w[0];
             let (new_obstacle, _) = w[1];
@@ -97,7 +99,7 @@ impl InputData {
             }
             obstacles_tried.insert(new_obstacle);
 
-            let mut seen = HashSet::new();
+            let mut seen = FastHashSet::default();
             loop {
                 if seen.contains(&(cp, cd)) {
                     p2 += 1;

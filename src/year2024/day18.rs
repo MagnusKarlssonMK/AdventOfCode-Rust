@@ -16,8 +16,9 @@
 //! stamp. However the bisection finds the answer in only a handful of tries, so the time saving
 //! would be in fractions of a ms.
 use crate::aoc_util::error::AocError;
+use crate::aoc_util::hash::FastHashSet;
 use crate::aoc_util::{grid::*, point::*};
-use std::collections::{HashSet, VecDeque};
+use std::collections::VecDeque;
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -53,7 +54,7 @@ impl InputData {
     fn shortest_path(&self, bytes: usize) -> Option<usize> {
         let mut grid = Grid::new(self.dims, self.dims, &'.');
         (0..bytes).for_each(|i| grid.set_point(&self.bytes[i], '#'));
-        let mut seen = HashSet::new();
+        let mut seen = FastHashSet::default();
         let exit = Point::new(self.dims as i32 - 1, self.dims as i32 - 1);
         let mut queue = VecDeque::new();
         queue.push_back((ORIGIN, 0, Point::new(-1, -1)));

@@ -15,11 +15,8 @@
 //!   also has a different value -> it's a corner; or it's the same value, which could mean either
 //!   same or different group, and in both cases it means we've found a corner.)
 //! * If only one of the orthogonal neighbors have the same value, we know it's not a corner.
-use crate::aoc_util::{error::AocError, grid::*, point::*};
-use std::{
-    collections::{HashSet, VecDeque},
-    str::FromStr,
-};
+use crate::aoc_util::{error::AocError, grid::*, hash::FastHashSet, point::*};
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -44,7 +41,7 @@ impl InputData {
     fn solve(&self) -> (usize, usize) {
         let mut total_perimeter = 0;
         let mut total_sides = 0;
-        let mut counted = HashSet::new();
+        let mut counted = FastHashSet::default();
         for (p, v) in self.garden_map.enumerate_points() {
             if !counted.contains(&p) {
                 let mut area = 0;
