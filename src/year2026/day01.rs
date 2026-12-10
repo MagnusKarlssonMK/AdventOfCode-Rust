@@ -6,8 +6,8 @@
 //! The puzzle description does not specify how to handle potential ties for third place, so it is
 //! assumed that the input is constructed in a way that this doesn't happen, and the solver will
 //! return an error if it does.
-use crate::aoc_util::error::AocError;
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashMap};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -33,7 +33,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve(&self) -> Result<(u64, u64), AocError> {
-        let mut counts = HashMap::new();
+        let mut counts = FastHashMap::default();
         for id in &self.ids {
             *counts.entry(*id).or_insert(0u32) += 1;
         }
