@@ -18,8 +18,8 @@
 //! up into 4 2-sized patterns, enhance and recombined into a 6-size pattern => break up into 9
 //! 2-size patterns, enhance to 9 3-size patterns, and instead of recombining; => start over with
 //! enhancing each unique shape and keep track of the counter.
-use crate::aoc_util::error::*;
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::*, hash::FastHashMap};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -144,7 +144,7 @@ impl Pattern {
     /// pattern it will be split up and returned as 9 individual 3-sized patterns, otherwise a single
     /// pattern will be returned.
     /// Returns AocError::NoSolution if the input rules lacks a necessary key for the enhancement.
-    fn enhance(&self, rules: &HashMap<Pattern, Pattern>) -> Result<Vec<Self>, AocError> {
+    fn enhance(&self, rules: &FastHashMap<Pattern, Pattern>) -> Result<Vec<Self>, AocError> {
         // Step 1-2: Break the pattern up into smaller parts, and use the rules to enhance each part
         let parts: Vec<_> = self
             .break_up()
@@ -173,13 +173,13 @@ impl Pattern {
 }
 
 struct InputData {
-    enhancement_rules: HashMap<Pattern, Pattern>,
+    enhancement_rules: FastHashMap<Pattern, Pattern>,
 }
 
 impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let mut enhancement_rules = HashMap::new();
+        let mut enhancement_rules = FastHashMap::default();
         for line in s.lines() {
             let (left, right) = line.split_once(" => ").ctx("=> separator")?;
             if left.len() > 11 {
@@ -199,10 +199,10 @@ impl FromStr for InputData {
 
 impl InputData {
     fn enhance_and_count(&self, rounds: usize) -> Result<u32, AocError> {
-        let mut patterns: HashMap<Pattern, u32> =
-            HashMap::from([(START_IMAGE.parse::<Pattern>()?, 1)]);
+        let mut patterns: FastHashMap<Pattern, u32> = FastHashMap::default();
+        patterns.insert(START_IMAGE.parse::<Pattern>()?, 1);
         for _ in 0..rounds {
-            let mut new_patterns = HashMap::new();
+            let mut new_patterns = FastHashMap::default();
             for (pattern, count) in patterns.iter() {
                 for p in pattern.enhance(&self.enhancement_rules)? {
                     new_patterns

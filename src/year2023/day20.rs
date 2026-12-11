@@ -2,11 +2,8 @@
 //!
 //! It would probably make more sense to model this with a Module enum instead, but I wanted to
 //! take the opportunity to mess around with the trait and dyn box system.
-use crate::aoc_util::{error::AocError, math::lcm};
-use std::{
-    collections::{HashMap, VecDeque},
-    str::FromStr,
-};
+use crate::aoc_util::{error::AocError, hash::FastHashMap, math::lcm};
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let mut solution_data: InputData = input.parse()?;
@@ -75,7 +72,7 @@ impl ProcessSignal for FlipFlop {
 struct Conjunction {
     name: String,
     outputs: Vec<String>,
-    inputs: HashMap<String, Pulse>,
+    inputs: FastHashMap<String, Pulse>,
 }
 
 impl ProcessSignal for Conjunction {
@@ -131,15 +128,15 @@ impl ProcessSignal for Broadcaster {
 }
 
 struct InputData {
-    network: HashMap<String, Box<dyn ProcessSignal>>,
+    network: FastHashMap<String, Box<dyn ProcessSignal>>,
     rx_input: String,
 }
 
 impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let mut network: HashMap<String, Box<dyn ProcessSignal>> = HashMap::new();
-        let mut conjunctions = HashMap::new();
+        let mut network: FastHashMap<String, Box<dyn ProcessSignal>> = FastHashMap::default();
+        let mut conjunctions = FastHashMap::default();
         let mut rx_input = "".to_string();
         for line in s.lines() {
             let (left, right) = line
@@ -164,7 +161,7 @@ impl FromStr for InputData {
                         Box::new(Conjunction {
                             name: left[1..].to_string(),
                             outputs: right.split(", ").map(|s| s.to_string()).collect(),
-                            inputs: HashMap::new(),
+                            inputs: FastHashMap::default(),
                         }),
                     );
                     conjunctions.insert(left[1..].to_string(), vec![]);
@@ -244,7 +241,7 @@ impl InputData {
 
     fn solve_part2(&mut self) -> usize {
         // Reset all modules while also finding the modules connecting to the node connecting to "rx"
-        let mut rx_input_inputs: HashMap<String, usize> = HashMap::new();
+        let mut rx_input_inputs: FastHashMap<String, usize> = FastHashMap::default();
         for (name, module) in self.network.iter_mut() {
             module.reset();
             for o in &module.get_outputs() {

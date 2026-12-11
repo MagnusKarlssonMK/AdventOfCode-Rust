@@ -5,11 +5,8 @@
 //! Returns AocError::NoSolution if the part 1 target can't be reached in a finite grid. Has no
 //! guard for a theoretical case where the part 1 target is enclosed and unreachable in an
 //! otherwise infinite grid.
-use crate::aoc_util::{error::*, point::*};
-use std::{
-    collections::{HashSet, VecDeque},
-    str::FromStr,
-};
+use crate::aoc_util::{error::*, hash::FastHashSet, point::*};
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -54,7 +51,8 @@ impl InputData {
         let mut p1 = None;
         let mut p2 = 0;
         let start = Point::new(1, 1);
-        let mut seen = HashSet::from([start]);
+        let mut seen = FastHashSet::default();
+        seen.insert(start);
         let mut queue = VecDeque::from([(start, 0)]);
         while let Some((current_point, steps)) = queue.pop_front() {
             if p1.is_none() && current_point == *target_point {

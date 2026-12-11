@@ -1,8 +1,11 @@
 //! # 2015 day 7 - Some Assembly Required
 //!
 //! Stores the input in a dictionary and then calculates the result by recursion including a cache.
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashMap,
+};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -62,7 +65,7 @@ impl FromStr for Gate {
 
 #[derive(Debug)]
 struct InputData {
-    circuit: HashMap<String, Gate>,
+    circuit: FastHashMap<String, Gate>,
 }
 
 impl FromStr for InputData {
@@ -75,17 +78,17 @@ impl FromStr for InputData {
                     let (left, right) = line.split_once(" -> ").ctx("-> separator")?;
                     Ok((right.to_string(), Gate::from_str(left)?))
                 })
-                .collect::<Result<HashMap<_, _>, AocError>>()?,
+                .collect::<Result<FastHashMap<_, _>, AocError>>()?,
         })
     }
 }
 
 impl InputData {
-    fn get_value(&self, v: &str, wires: &mut HashMap<String, u16>) -> Result<u16, AocError> {
+    fn get_value(&self, v: &str, wires: &mut FastHashMap<String, u16>) -> Result<u16, AocError> {
         if let Some(w) = wires.get(v) {
             Ok(*w)
         } else {
-            let resolve = |node: &Node, wires: &mut HashMap<String, u16>| match node {
+            let resolve = |node: &Node, wires: &mut FastHashMap<String, u16>| match node {
                 Node::Number(n) => Ok(*n),
                 Node::Wire(w) => self.get_value(w, wires),
             };
@@ -103,7 +106,7 @@ impl InputData {
     }
 
     fn solve(&self) -> Result<(usize, usize), AocError> {
-        let mut wires = HashMap::new();
+        let mut wires = FastHashMap::default();
         let p1 = self.get_value("a", &mut wires)?;
         wires.clear();
         wires.insert("b".to_string(), p1);

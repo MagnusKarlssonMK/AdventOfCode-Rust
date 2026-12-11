@@ -13,11 +13,12 @@
 //!
 //! Uses the fact that the manhattan distance sum separates into an x-part and a y-part, each
 //! computed in O(1) per coordinate with sorted prefix sums.
-use crate::aoc_util::{error::*, point::Point};
-use std::{
-    collections::{HashMap, HashSet},
-    str::FromStr,
+use crate::aoc_util::{
+    error::*,
+    hash::{FastHashMap, FastHashSet},
+    point::Point,
 };
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -54,8 +55,8 @@ impl InputData {
         let x_max = self.points.iter().map(|p| p.x).max().unwrap_or(0);
         let y_min = self.points.iter().map(|p| p.y).min().unwrap_or(0);
         let y_max = self.points.iter().map(|p| p.y).max().unwrap_or(0);
-        let mut counts = HashMap::new(); // point index -> closest cells
-        let mut border = HashSet::new(); // point indices touching the border
+        let mut counts = FastHashMap::default(); // point index -> closest cells
+        let mut border = FastHashSet::default(); // point indices touching the border
         for x in x_min..=x_max {
             for y in y_min..=y_max {
                 let mut first = usize::MAX; // Smallest distance

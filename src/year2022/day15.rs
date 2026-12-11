@@ -10,11 +10,12 @@
 //! (`range + 1`). Intersecting every rising edge with every falling edge gives the candidate set;
 //! the answer is the first candidate inside the search square that no sensor covers. Only edges
 //! shared by at least two sensors are kept, which shrinks the candidate set further.
-use crate::aoc_util::{error::AocError, point::*};
-use std::{
-    collections::{HashMap, HashSet},
-    str::FromStr,
+use crate::aoc_util::{
+    error::AocError,
+    hash::{FastHashMap, FastHashSet},
+    point::*,
 };
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -125,7 +126,7 @@ impl InputData {
             .map(|&(low, high)| 1 + i64::from(high) - i64::from(low))
             .sum();
         // Subtract 1 for every beacon inside those ranges
-        let beacon_positions: HashSet<Point> = self
+        let beacon_positions: FastHashSet<Point> = self
             .sensors
             .iter()
             .filter(|s| s.beacon.y == row)
@@ -152,7 +153,7 @@ impl InputData {
     }
 
     fn get_darkpointfreq(&self, maxsize: i32) -> Result<u64, AocError> {
-        let mut lines = HashMap::new();
+        let mut lines = FastHashMap::default();
         for sensor in &self.sensors {
             for edge in sensor.outer_edges() {
                 *lines.entry(edge).or_insert(0) += 1;

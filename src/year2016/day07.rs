@@ -1,6 +1,5 @@
 //! # 2016 day 7 -Internet Protocol Version 7
-use crate::aoc_util::error::AocError;
-use std::collections::HashSet;
+use crate::aoc_util::{error::AocError, hash::FastHashSet};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data = InputData::try_from(input)?;
@@ -67,8 +66,8 @@ impl Ipv7addr<'_> {
     }
 
     fn ssl_supported(&self) -> bool {
-        let mut abas = HashSet::new();
-        let mut babs = HashSet::new();
+        let mut abas = FastHashSet::default();
+        let mut babs = FastHashSet::default();
         for seq in &self.seqs {
             match seq {
                 Ipv7seq::Supernet(s) => {

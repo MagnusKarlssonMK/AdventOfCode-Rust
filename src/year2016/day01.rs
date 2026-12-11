@@ -1,6 +1,6 @@
 //! # 2016 day 1 - No Time for a Taxicab
-use crate::aoc_util::{error::AocError, point::*};
-use std::{collections::HashSet, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashSet, point::*};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -78,7 +78,7 @@ impl InputData {
     fn solve_part2(&self) -> Result<usize, AocError> {
         let mut pos = ORIGIN;
         let mut direction = UP;
-        let mut seen: HashSet<Point> = HashSet::new();
+        let mut seen: FastHashSet<Point> = FastHashSet::default();
         seen.insert(pos);
         for instr in &self.instructions {
             let steps = instr.apply(&mut direction);

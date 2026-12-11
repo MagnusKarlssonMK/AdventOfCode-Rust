@@ -6,8 +6,10 @@
 //!
 //! For Part 2, recurse through the second dict to get the paths from YOU -> COM and SAN -> COM,
 //! then find where those two paths meet and get the answer from the remaining length of both paths.
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::collections::HashMap;
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashMap,
+};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data = InputData::try_from(input)?;
@@ -18,8 +20,8 @@ pub fn solve(input: &str) -> Result<(String, String), AocError> {
 }
 
 struct InputData<'a> {
-    orbits: HashMap<&'a str, Vec<&'a str>>,
-    orbiting: HashMap<&'a str, &'a str>,
+    orbits: FastHashMap<&'a str, Vec<&'a str>>,
+    orbiting: FastHashMap<&'a str, &'a str>,
     you: Option<&'a str>,
     santa: Option<&'a str>,
 }
@@ -27,8 +29,8 @@ struct InputData<'a> {
 impl<'a> TryFrom<&'a str> for InputData<'a> {
     type Error = AocError;
     fn try_from(s: &'a str) -> Result<Self, Self::Error> {
-        let mut orbits = HashMap::new();
-        let mut orbiting = HashMap::new();
+        let mut orbits = FastHashMap::default();
+        let mut orbiting = FastHashMap::default();
         let mut you = None;
         let mut santa = None;
         for line in s.lines() {
@@ -54,7 +56,7 @@ impl<'a> TryFrom<&'a str> for InputData<'a> {
 }
 
 impl<'a> InputData<'a> {
-    fn get_all_orbits(&self, obj: &'a str, seen: &mut HashMap<&'a str, usize>) -> usize {
+    fn get_all_orbits(&self, obj: &'a str, seen: &mut FastHashMap<&'a str, usize>) -> usize {
         if let Some(cache) = seen.get(obj) {
             *cache
         } else if let Some(k) = self.orbits.get(obj) {
@@ -66,7 +68,7 @@ impl<'a> InputData<'a> {
         }
     }
     fn solve_part1(&self) -> usize {
-        let seen = &mut HashMap::new();
+        let seen = &mut FastHashMap::default();
         self.orbits
             .keys()
             .map(|k| self.get_all_orbits(k, seen))

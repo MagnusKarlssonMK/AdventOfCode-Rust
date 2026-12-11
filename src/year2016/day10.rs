@@ -1,9 +1,6 @@
 //! # 2016 day 10 - Balance Bots
-use crate::aoc_util::error::*;
-use std::{
-    collections::{HashMap, VecDeque},
-    str::FromStr,
-};
+use crate::aoc_util::{error::*, hash::FastHashMap};
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -36,7 +33,7 @@ struct Targets(u32, u32);
 #[derive(Debug)]
 struct InputData {
     initial_deliveries: Vec<Delivery>,
-    bots: HashMap<u32, Bot>,
+    bots: FastHashMap<u32, Bot>,
     targets: Targets, // Have it defined here rather than consts so it can be modified for tests
 }
 
@@ -44,7 +41,7 @@ impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let mut initial_deliveries = Vec::new();
-        let mut bots = HashMap::new();
+        let mut bots = FastHashMap::default();
         for line in s.lines() {
             let tokens: Vec<_> = line.split_ascii_whitespace().collect();
             match tokens.as_slice() {
@@ -99,7 +96,7 @@ impl FromStr for InputData {
 impl InputData {
     fn solve(&self) -> Result<(u32, u32), AocError> {
         let mut target_bot_nbr = None;
-        let mut outputs: HashMap<u32, Vec<u32>> = HashMap::new();
+        let mut outputs: FastHashMap<u32, Vec<u32>> = FastHashMap::default();
         let mut queue: VecDeque<Delivery> = self.initial_deliveries.iter().copied().collect();
         let mut bots = self.bots.clone();
         while let Some(delivery) = queue.pop_front() {

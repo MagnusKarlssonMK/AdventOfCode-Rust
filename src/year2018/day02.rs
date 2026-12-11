@@ -10,8 +10,7 @@
 //! Go through the combinations of strings and generate a string of the matching characters; if its
 //! length is exactly 1 smaller, we found the match.
 
-use crate::aoc_util::error::*;
-use std::collections::HashMap;
+use crate::aoc_util::{error::*, hash::FastHashMap};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data = InputData::try_from(input)?;
@@ -39,7 +38,7 @@ impl InputData<'_> {
         let mut twos = 0;
         let mut threes = 0;
         for id in &self.ids {
-            let mut counts: HashMap<char, usize> = HashMap::new();
+            let mut counts: FastHashMap<char, usize> = FastHashMap::default();
             let mut two: isize = 0;
             let mut three: isize = 0;
             for c in id.chars() {

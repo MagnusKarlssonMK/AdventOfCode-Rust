@@ -11,11 +11,13 @@
 //! Uses a `NodeState` to apply to each infected node which is now stored in a HashMap instead.
 //! Once a node becomes clean, it is removed from the map, thus there is no clean value needed in
 //! the enum.
-use crate::aoc_util::{error::*, grid::Grid, point::*};
-use std::{
-    collections::{HashMap, HashSet},
-    str::FromStr,
+use crate::aoc_util::{
+    error::*,
+    grid::Grid,
+    hash::{FastHashMap, FastHashSet},
+    point::*,
 };
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -55,7 +57,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve_part1(&self, bursts: usize) -> usize {
-        let mut infected: HashSet<_> = self.infected.iter().copied().collect();
+        let mut infected: FastHashSet<_> = self.infected.iter().copied().collect();
         let mut p = self.start;
         let mut d = UP;
         let mut count = 0;
@@ -74,7 +76,7 @@ impl InputData {
     }
 
     fn solve_part2(&self, bursts: usize) -> usize {
-        let mut infected: HashMap<_, _> = self
+        let mut infected: FastHashMap<_, _> = self
             .infected
             .iter()
             .map(|p| (*p, NodeState::Infected))

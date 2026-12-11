@@ -20,9 +20,10 @@
 //! share a position with another particle.
 use crate::aoc_util::{
     error::*,
+    hash::FastHashMap,
     point::{ORIGIN_3D, Point3D},
 };
-use std::{collections::HashMap, str::FromStr};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -101,7 +102,7 @@ impl InputData {
             for p in particles.iter_mut() {
                 p.step();
             }
-            let mut counts = HashMap::new();
+            let mut counts = FastHashMap::default();
             for p in &particles {
                 counts
                     .entry(p.point)

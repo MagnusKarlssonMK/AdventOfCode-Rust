@@ -8,8 +8,11 @@
 //! same loop. Scoring counts the leading element of every pair, which leaves out the polymer's
 //! final element because it only ever appears as the second element of the last pair; insertion
 //! never modifies it, so it is added back by hand at the end.
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashMap,
+};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -56,7 +59,7 @@ fn parse_rule(s: &str) -> Result<((u8, u8), u8), AocError> {
 
 struct InputData {
     polymer_template: Vec<u8>,
-    rules: HashMap<(u8, u8), u8>,
+    rules: FastHashMap<(u8, u8), u8>,
 }
 
 impl FromStr for InputData {
@@ -64,7 +67,7 @@ impl FromStr for InputData {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let (t, r) = s.split_once("\n\n").ctx("block separator missing")?;
         let polymer_template = parse_template(t)?;
-        let rules: HashMap<_, _> = r.lines().map(parse_rule).collect::<Result<_, _>>()?;
+        let rules: FastHashMap<_, _> = r.lines().map(parse_rule).collect::<Result<_, _>>()?;
         if polymer_template.is_empty() || rules.is_empty() {
             Err(AocError::Invalid("missing rules or template".to_string()))
         } else {
@@ -77,8 +80,8 @@ impl FromStr for InputData {
 }
 
 impl InputData {
-    fn get_score(&self, counts: &HashMap<(u8, u8), u64>) -> u64 {
-        let mut result: HashMap<u8, u64> = HashMap::new();
+    fn get_score(&self, counts: &FastHashMap<(u8, u8), u64>) -> u64 {
+        let mut result: FastHashMap<u8, u64> = FastHashMap::default();
         for ((c1, _), n) in counts {
             result.entry(*c1).and_modify(|v| *v += *n).or_insert(*n);
         }
@@ -97,7 +100,7 @@ impl InputData {
     }
 
     fn solve(&self) -> Result<(u64, u64), AocError> {
-        let mut pair_count: HashMap<(u8, u8), u64> = HashMap::new();
+        let mut pair_count: FastHashMap<(u8, u8), u64> = FastHashMap::default();
         for pair in self.polymer_template.windows(2) {
             pair_count
                 .entry((pair[0], pair[1]))
@@ -110,7 +113,7 @@ impl InputData {
             if step == P1_NBR_STEPS {
                 p1 = self.get_score(&pair_count);
             }
-            let mut new_counts: HashMap<(u8, u8), u64> = HashMap::new();
+            let mut new_counts: FastHashMap<(u8, u8), u64> = FastHashMap::default();
             for (k, count) in &pair_count {
                 let insert = self.rules.get(k).ok_or(AocError::NoSolution)?;
                 let (c1, c2) = k;

@@ -14,11 +14,9 @@
 //!
 //! Runs the same simulation in four dimensions.
 use crate::aoc_util::error::AocError;
+use crate::aoc_util::hash::{FastHashMap, FastHashSet};
 use std::ops::Add;
-use std::{
-    collections::{HashMap, HashSet},
-    str::FromStr,
-};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -100,10 +98,10 @@ impl InputData {
     }
 
     fn evolve(&self, neighbors: &[ConwayCube], rounds: usize) -> usize {
-        let mut cubes: HashSet<_> = self.startpoints.iter().copied().collect();
+        let mut cubes: FastHashSet<_> = self.startpoints.iter().copied().collect();
 
         for _ in 0..rounds {
-            let mut counts: HashMap<ConwayCube, u8> = HashMap::new();
+            let mut counts: FastHashMap<ConwayCube, u8> = FastHashMap::default();
             for cube in &cubes {
                 for neighbor in neighbors.iter().map(|offset| *offset + *cube) {
                     *counts.entry(neighbor).or_default() += 1;

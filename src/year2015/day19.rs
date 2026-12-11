@@ -1,6 +1,8 @@
 //! # 2015 day 19 - Medicine for Rudolph
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::collections::{HashMap, HashSet};
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::{FastHashMap, FastHashSet},
+};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data = InputData::try_from(input)?;
@@ -12,7 +14,7 @@ pub fn solve(input: &str) -> Result<(String, String), AocError> {
 
 #[derive(Debug)]
 struct InputData<'a> {
-    replacements: HashMap<String, Vec<String>>,
+    replacements: FastHashMap<String, Vec<String>>,
     molecule: &'a str,
 }
 
@@ -20,7 +22,7 @@ impl<'a> TryFrom<&'a str> for InputData<'a> {
     type Error = AocError;
     fn try_from(s: &'a str) -> Result<Self, Self::Error> {
         let (r, molecule) = s.split_once("\n\n").ctx("missing newline separator")?;
-        let mut replacements: HashMap<String, Vec<String>> = HashMap::new();
+        let mut replacements: FastHashMap<String, Vec<String>> = FastHashMap::default();
         for line in r.lines() {
             let (left, right) = line.split_once(" => ").ctx("missing =>")?;
             replacements
@@ -37,7 +39,7 @@ impl<'a> TryFrom<&'a str> for InputData<'a> {
 
 impl InputData<'_> {
     fn solve_part1(&self) -> usize {
-        let mut altered: HashSet<String> = HashSet::new();
+        let mut altered: FastHashSet<String> = FastHashSet::default();
         for (replaced, v) in &self.replacements {
             for replacement in v.iter() {
                 for (i, _) in self.molecule.match_indices(replaced) {

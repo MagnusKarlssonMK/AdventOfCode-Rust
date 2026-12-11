@@ -17,11 +17,11 @@
 //! `2^n` address masks, so a hypothetical 36-X mask would generate `2^36` entries. This is not
 //! capped; the solver assumes the number of X bits per mask in the input is small, which seems
 //! to hold for all real inputs.
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::{
-    collections::{HashMap, VecDeque},
-    str::FromStr,
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashMap,
 };
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -86,7 +86,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve_part1(&self) -> u64 {
-        let mut memory = HashMap::new();
+        let mut memory = FastHashMap::default();
         let mut or_bitmask = 0;
         let mut and_bitmask = 0;
         for instr in &self.instructions {
@@ -104,7 +104,7 @@ impl InputData {
     }
 
     fn solve_part2(&self) -> u64 {
-        let mut memory = HashMap::new();
+        let mut memory = FastHashMap::default();
         let mut x_bitmask = 0;
         let mut addr_masks = Vec::new();
         for instr in &self.instructions {

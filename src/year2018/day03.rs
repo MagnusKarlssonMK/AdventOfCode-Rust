@@ -9,8 +9,8 @@
 //! Not the most efficient solution since it stores and iterates over every single coordinate. It
 //! could be possible to create a solution just based on corners, but it would be MUCH more
 //! complicated.
-use crate::aoc_util::{error::*, point::Point};
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::*, hash::FastHashMap, point::Point};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -60,7 +60,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve(&self) -> Result<(usize, usize), AocError> {
-        let mut seen = HashMap::new();
+        let mut seen = FastHashMap::default();
         let mut possible = Vec::new();
         for (i, c) in self.claims.iter().enumerate() {
             let mut overlap = false;

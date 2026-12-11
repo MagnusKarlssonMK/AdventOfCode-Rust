@@ -15,9 +15,10 @@
 //! all ghosts reach a `Z` node simultaneously.
 use crate::aoc_util::{
     error::{AocError, OptionExt},
+    hash::FastHashMap,
     math,
 };
-use std::{collections::HashMap, str::FromStr};
+use std::str::FromStr;
 
 /// Fixed nodes used by the two parts, expressed as base-36 values.
 const START: u32 = 10 * 36 * 36 + 10 * 36 + 10; // AAA
@@ -53,7 +54,7 @@ impl Direction {
 /// using 36 as base (0-9 + A-Z = 36 chars), and then the tree is stored in a hashmap.
 struct InputData {
     sequence: Vec<Direction>,
-    nodetree: HashMap<u32, [u32; 2]>,
+    nodetree: FastHashMap<u32, [u32; 2]>,
 }
 
 impl FromStr for InputData {
@@ -74,7 +75,7 @@ impl FromStr for InputData {
             u32::from_str_radix(s, 36).map_err(|_| invalid())
         }
 
-        let mut nodetree = HashMap::new();
+        let mut nodetree = FastHashMap::default();
         let (block1, block2) = s.split_once("\n\n").ctx("block separator")?;
         let sequence = block1
             .chars()

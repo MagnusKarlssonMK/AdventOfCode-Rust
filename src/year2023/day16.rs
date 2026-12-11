@@ -2,11 +2,13 @@
 //!
 //! Creates a map of connections between all splitters/mirrors to avoid having to walk step by step
 //! every time.
-use crate::aoc_util::{error::AocError, grid::Grid, point::*};
-use std::{
-    collections::{HashMap, HashSet, VecDeque},
-    str::FromStr,
+use crate::aoc_util::{
+    error::AocError,
+    grid::Grid,
+    hash::{FastHashMap, FastHashSet},
+    point::*,
 };
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -19,7 +21,7 @@ pub fn solve(input: &str) -> Result<(String, String), AocError> {
 type Edge = (Point, Vec<Point>); // <Next point, new directions>
 
 struct InputData {
-    nodes: HashMap<(Point, Point), Edge>, // (point, direction) -> next point and new directions
+    nodes: FastHashMap<(Point, Point), Edge>, // (point, direction) -> next point and new directions
     x_max: i32,
     y_max: i32,
 }
@@ -66,7 +68,7 @@ impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let grid = Grid::parse(s);
-        let mut nodes = HashMap::new();
+        let mut nodes = FastHashMap::default();
         // Find every point containing a bouncer or splitter, and create a map of their closest neighbor in each direction
         let mut points: Vec<Point> = grid
             .enumerate_points_where(|e| *e != '.')
@@ -113,8 +115,8 @@ impl InputData {
     /// Counts tiles reached by a beam starting at `(point, direction)`, following precomputed
     /// edges until it leaves the grid or revisits a point/direction pair.
     fn energized_from(&self, start: (Point, Point)) -> usize {
-        let mut energized: HashSet<Point> = HashSet::new();
-        let mut seen: HashSet<(Point, Point)> = HashSet::new();
+        let mut energized: FastHashSet<Point> = FastHashSet::default();
+        let mut seen: FastHashSet<(Point, Point)> = FastHashSet::default();
         let mut queue = VecDeque::from([start]);
 
         while let Some((p, d)) = queue.pop_front() {

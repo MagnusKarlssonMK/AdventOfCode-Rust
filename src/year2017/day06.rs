@@ -5,8 +5,8 @@
 //! number of steps it took to find a repeat, and the answer for part two is the cycle length, i.e
 //! the difference between current number of steps and the number of steps it took to find it the
 //! first time.
-use crate::aoc_util::error::AocError;
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashMap};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -51,7 +51,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve(&self) -> (u32, u32) {
-        let mut seen_configs = HashMap::new();
+        let mut seen_configs = FastHashMap::default();
         let mut banks = self.memorybanks.clone();
         let mut steps = 0;
         loop {

@@ -4,8 +4,11 @@
 //! step-by-step; we can instead directly calculate which round a board will win and calculate its
 //! score. The answer to part 1 is then simply the board that wins first, and for part 2 the board
 //! that wins last.
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashMap,
+};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -50,9 +53,9 @@ impl FromStr for Board {
 impl Board {
     /// Returns (`round`, `score`) for the board, based on the input draw map. Returns None if it
     /// never wins.
-    fn get_bingoround_and_score(&self, drawmap: &HashMap<u32, usize>) -> Option<(usize, u64)> {
+    fn get_bingoround_and_score(&self, drawmap: &FastHashMap<u32, usize>) -> Option<(usize, u64)> {
         /// The round at which `line` is fully marked, or `None` if it contains a never-drawn number.
-        fn line_win_round(line: &[u32], drawmap: &HashMap<u32, usize>) -> Option<usize> {
+        fn line_win_round(line: &[u32], drawmap: &FastHashMap<u32, usize>) -> Option<usize> {
             line.iter().try_fold(0, |round, value| {
                 let index = *drawmap.get(value)?;
                 Some(round.max(index))
@@ -104,7 +107,8 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve_parts1_2(&self) -> Result<(u64, u64), AocError> {
-        let drawmap: HashMap<_, _> = self.draw.iter().enumerate().map(|(i, d)| (*d, i)).collect();
+        let drawmap: FastHashMap<_, _> =
+            self.draw.iter().enumerate().map(|(i, d)| (*d, i)).collect();
         let results: Vec<(_, _)> = self
             .boards
             .iter()

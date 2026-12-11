@@ -1,9 +1,6 @@
 //! # 2017 day 18 - Duet
-use crate::aoc_util::error::*;
-use std::{
-    collections::{HashMap, VecDeque},
-    str::FromStr,
-};
+use crate::aoc_util::{error::*, hash::FastHashMap};
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -81,13 +78,13 @@ enum State {
 }
 
 struct Register {
-    regs: HashMap<char, i64>,
+    regs: FastHashMap<char, i64>,
 }
 
 impl Register {
     fn new() -> Self {
         Self {
-            regs: HashMap::new(),
+            regs: FastHashMap::default(),
         }
     }
 

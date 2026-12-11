@@ -4,8 +4,8 @@
 //! the answer is the product (the 'quantum entanglement') of the first group. That group is judged
 //! by how few packages it holds before its product is even looked at, so `get_first_qe()` walks
 //! first-group sizes upward and stops at the first size that yields a usable group.
-use crate::aoc_util::{error::AocError, iter::*};
-use std::{collections::HashSet, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashSet, iter::*};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -48,7 +48,7 @@ fn fill(remaining: &[u64], caps: &mut [u64], index: usize) -> bool {
     if index == remaining.len() {
         return caps.iter().all(|&c| c == 0);
     }
-    let mut tried = HashSet::new();
+    let mut tried = FastHashSet::default();
     for slot in 0..caps.len() {
         if caps[slot] < remaining[index] || tried.contains(&caps[slot]) {
             continue;

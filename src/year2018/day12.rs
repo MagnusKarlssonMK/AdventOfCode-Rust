@@ -34,8 +34,8 @@
 //! to be safe against any potential input that would never reach the steady state, a hard upper
 //! limit is added for max number of cycles before declaring NoSolution. Steady state seems to be
 //! reached in a few hundred cycles, so an upper limit of 10_000 should be on the safe side.
-use crate::aoc_util::error::*;
-use std::{collections::HashSet, str::FromStr};
+use crate::aoc_util::{error::*, hash::FastHashSet};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -101,8 +101,8 @@ impl FromStr for InputData {
 }
 
 impl InputData {
-    fn generate(&self, state: &HashSet<isize>) -> HashSet<isize> {
-        let mut next = HashSet::new();
+    fn generate(&self, state: &FastHashSet<isize>) -> FastHashSet<isize> {
+        let mut next = FastHashSet::default();
         if state.is_empty() {
             return next;
         }
@@ -122,7 +122,7 @@ impl InputData {
     }
 
     fn solve_part1(&self) -> isize {
-        let mut state: HashSet<_> = self
+        let mut state: FastHashSet<_> = self
             .initial_state
             .iter()
             .enumerate()
@@ -136,7 +136,7 @@ impl InputData {
     }
 
     fn solve_part2(&self) -> Result<isize, AocError> {
-        let mut state: HashSet<_> = self
+        let mut state: FastHashSet<_> = self
             .initial_state
             .iter()
             .enumerate()

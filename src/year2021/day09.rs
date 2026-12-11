@@ -5,11 +5,7 @@
 //! basin is an area of cells below 9 and so is always bounded by 9:s. Nothing stops two low points
 //! from sharing a basin, so the flood fill records the cells it claims and a low point already
 //! inside a claimed basin is skipped, rather than being counted again.
-use crate::aoc_util::{
-    error::AocError,
-    grid::Grid,
-    point::{NEIGHBORS_STRAIGHT, Point},
-};
+use crate::aoc_util::{error::AocError, grid::Grid, point::*};
 use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {

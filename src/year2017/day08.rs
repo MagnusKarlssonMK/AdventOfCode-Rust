@@ -1,6 +1,6 @@
 //! # 2017 day 8 - I Heard You Like Registers
-use crate::aoc_util::error::AocError;
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashMap};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -104,7 +104,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve(&self) -> (i32, i32) {
-        let mut registers = HashMap::new();
+        let mut registers = FastHashMap::default();
         let mut max_val = 0;
         for instr in &self.instructions {
             let cond_left = *registers.get(&instr.cond_reg).unwrap_or(&0);

@@ -2,8 +2,8 @@
 //!
 //! Note: solution assumes that the gap between an ordered list of the input adapters is in the 1-3
 //! jolts range, so an error in the input will not be detected.
-use crate::aoc_util::error::AocError;
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashMap};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -34,7 +34,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve_part1(&self) -> usize {
-        let mut diffs = HashMap::new();
+        let mut diffs = FastHashMap::default();
         self.adapters.windows(2).for_each(|a| {
             diffs
                 .entry(a[1] - a[0])

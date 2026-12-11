@@ -4,8 +4,8 @@
 //! steps it depends on being done first.
 //!
 //! Then the check for which step can be taken becomes a simple bit operation.
-use crate::aoc_util::error::*;
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::*, hash::FastHashMap};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -102,7 +102,7 @@ impl InputData {
     }
 
     fn solve_part2(&self, nbrof_workers: usize, flat_cost: usize) -> Result<usize, AocError> {
-        let mut workers = HashMap::new(); // step character; minutes remaining
+        let mut workers = FastHashMap::default(); // step character; minutes remaining
         let mut steps = 0;
         let mut done = 0usize;
         let nbr_nodes: usize = self.used_characters.count_ones() as usize;

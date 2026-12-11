@@ -4,8 +4,8 @@
 //! solution by using bitmasks for the edges in the graph. The graph is then traversed with a
 //! fairly standard memoized DFS, with the addition of a bool for keeping track of any revisited
 //! small cave for part 2.
-use crate::aoc_util::error::AocError;
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashMap};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -29,7 +29,7 @@ struct InputData {
 /// so a 33rd cave cannot be represented.
 fn node_id(
     name: &str,
-    ids: &mut HashMap<String, usize>,
+    ids: &mut FastHashMap<String, usize>,
     graph: &mut Vec<u32>,
     small_caves: &mut u32,
 ) -> Result<usize, AocError> {
@@ -63,7 +63,8 @@ impl FromStr for InputData {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         // Reserve indexes 0 and 1 for "start" and "end"; the remaining caves are numbered in the
         // order they are first seen. Edges leading back to start or out of end are dropped.
-        let mut ids = HashMap::from([
+        let mut ids = FastHashMap::default();
+        ids.extend([
             ("start".to_string(), START_IDX),
             ("end".to_string(), END_IDX),
         ]);
@@ -101,7 +102,7 @@ impl InputData {
         node: usize,
         visited: u32,
         can_revisit_small: bool,
-        memo: &mut HashMap<(usize, u32, bool), usize>,
+        memo: &mut FastHashMap<(usize, u32, bool), usize>,
     ) -> usize {
         if node == END_IDX {
             return 1;
@@ -133,11 +134,11 @@ impl InputData {
     }
 
     fn solve_part1(&self) -> usize {
-        self.walk(START_IDX, 0, false, &mut HashMap::new())
+        self.walk(START_IDX, 0, false, &mut FastHashMap::default())
     }
 
     fn solve_part2(&self) -> usize {
-        self.walk(START_IDX, 0, true, &mut HashMap::new())
+        self.walk(START_IDX, 0, true, &mut FastHashMap::default())
     }
 }
 

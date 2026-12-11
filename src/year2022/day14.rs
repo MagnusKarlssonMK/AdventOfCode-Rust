@@ -11,11 +11,8 @@
 //! sand would first fall off the map (reaching the maximum y value, beyond which we know there are
 //! no other rocks), and then proceed to lock it in place, treating it as having hit a blocking
 //! rock.
-use crate::aoc_util::{error::AocError, point::*};
-use std::{
-    collections::{HashSet, VecDeque},
-    str::FromStr,
-};
+use crate::aoc_util::{error::AocError, hash::FastHashSet, point::*};
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -54,7 +51,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve(&self) -> Result<(usize, usize), AocError> {
-        let mut rocks = HashSet::new();
+        let mut rocks = FastHashSet::default();
         for joints in &self.rock_joints {
             for (j1, j2) in joints.iter().zip(joints.iter().skip(1)) {
                 let delta = Point::new(

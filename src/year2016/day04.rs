@@ -1,6 +1,8 @@
 //! # 2016 day 4 - Security Through Obscurity
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::collections::HashMap;
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashMap,
+};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data = InputData::try_from(input)?;
@@ -37,7 +39,7 @@ impl Room<'_> {
     fn validate(&self) -> Option<usize> {
         // Count downwards with negative numbers so that higher counts will get smaller values.
         // Thus easier to use sort later to get both count and character in correct order.
-        let mut counts = HashMap::new();
+        let mut counts = FastHashMap::default();
         for word in &self.name {
             for c in word.chars() {
                 counts.entry(c).and_modify(|e| *e -= 1).or_insert(-1);

@@ -1,9 +1,10 @@
 //! # 2017 day 3 - Spiral Memory
-use crate::aoc_util::{error::AocError, point};
-use std::{
-    collections::{HashMap, HashSet},
-    str::FromStr,
+use crate::aoc_util::{
+    error::AocError,
+    hash::{FastHashMap, FastHashSet},
+    point,
 };
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -31,7 +32,8 @@ impl InputData {
         let mut head = point::ORIGIN;
         let mut direction = point::DOWN;
         let mut value = 1;
-        let mut visited = HashSet::from([head]);
+        let mut visited = FastHashSet::default();
+        visited.insert(head);
         while value < self.puzzle_input {
             let left_direction = direction.rotate_left();
             let left_point = head + left_direction;
@@ -51,7 +53,8 @@ impl InputData {
         let mut head = point::ORIGIN;
         let mut direction = point::DOWN;
         let mut value: usize = 1;
-        let mut visited = HashMap::from([(head, value)]);
+        let mut visited = FastHashMap::default();
+        visited.insert(head, value);
         while value < self.puzzle_input {
             let left_direction = direction.rotate_left();
             let left_point = head + left_direction;

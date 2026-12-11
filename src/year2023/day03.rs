@@ -3,11 +3,12 @@
 //! Numbers adjacent to a symbol, including diagonally, are part numbers; part 1 sums them.
 //! For part 2, a `*` adjacent to exactly two part numbers is a gear, and its ratio is the
 //! product of those two numbers.
-use crate::aoc_util::{error::AocError, point::*};
-use std::{
-    collections::{HashMap, HashSet},
-    str::FromStr,
+use crate::aoc_util::{
+    error::AocError,
+    hash::{FastHashMap, FastHashSet},
+    point::*,
 };
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -35,8 +36,8 @@ impl PartItem {
 }
 
 struct InputData {
-    parts: HashMap<PartItem, HashSet<Point>>,
-    symbols: HashMap<Point, char>,
+    parts: FastHashMap<PartItem, FastHashSet<Point>>,
+    symbols: FastHashMap<Point, char>,
 }
 
 impl FromStr for InputData {
@@ -45,8 +46,8 @@ impl FromStr for InputData {
         let mut number: u64 = 0;
         let mut number_len = 0;
         let mut numberpoint = Point::new(0, 0);
-        let mut parts = HashSet::new();
-        let mut symbols = HashMap::new();
+        let mut parts = FastHashSet::default();
+        let mut symbols = FastHashMap::default();
 
         for (y, line) in s.lines().enumerate() {
             for (x, c) in line.chars().enumerate() {
@@ -84,9 +85,9 @@ impl FromStr for InputData {
                 number_len = 0;
             }
         }
-        let mut partmap = HashMap::new();
+        let mut partmap = FastHashMap::default();
         for part in parts {
-            let adj: HashSet<Point> = part
+            let adj: FastHashSet<Point> = part
                 .adjacent_points()
                 .filter(|p| symbols.contains_key(p))
                 .collect();

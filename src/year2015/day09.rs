@@ -1,6 +1,6 @@
 //! # 2015 day 9 - All in a Single Night
-use crate::aoc_util::error::AocError;
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashMap};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -24,7 +24,7 @@ fn next_permutation(values: &mut [usize]) -> bool {
     true
 }
 
-fn city_id(cities: &mut HashMap<String, usize>, name: &str) -> usize {
+fn city_id(cities: &mut FastHashMap<String, usize>, name: &str) -> usize {
     if let Some(&id) = cities.get(name) {
         id
     } else {
@@ -35,15 +35,15 @@ fn city_id(cities: &mut HashMap<String, usize>, name: &str) -> usize {
 }
 
 struct InputData {
-    cities: HashMap<String, usize>,
-    distances: HashMap<(usize, usize), usize>,
+    cities: FastHashMap<String, usize>,
+    distances: FastHashMap<(usize, usize), usize>,
 }
 
 impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let mut distances: HashMap<(usize, usize), usize> = HashMap::new();
-        let mut cities: HashMap<String, usize> = HashMap::new();
+        let mut distances: FastHashMap<(usize, usize), usize> = FastHashMap::default();
+        let mut cities: FastHashMap<String, usize> = FastHashMap::default();
         for line in s.lines() {
             let tokens: Vec<&str> = line.split_whitespace().collect();
             if tokens.len() != 5 || tokens[1] != "to" {

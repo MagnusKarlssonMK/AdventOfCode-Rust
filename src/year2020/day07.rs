@@ -5,8 +5,10 @@
 //! benefit in performance, if anything it even seems to be a tiny bit slower. Also, for part 1 it
 //! might be cleaner to work on a reverse hashmap, but the current solution is simple enough and
 //! gets the job done.
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::collections::HashMap;
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashMap,
+};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data = InputData::try_from(input)?;
@@ -19,7 +21,7 @@ pub fn solve(input: &str) -> Result<(String, String), AocError> {
 const SHINY_GOLD: &str = "shiny gold";
 
 struct InputData<'a> {
-    bags: HashMap<&'a str, Vec<(&'a str, usize)>>,
+    bags: FastHashMap<&'a str, Vec<(&'a str, usize)>>,
 }
 
 impl<'a> TryFrom<&'a str> for InputData<'a> {
@@ -37,7 +39,7 @@ impl<'a> TryFrom<&'a str> for InputData<'a> {
             Ok((parse_color(color)?, nbr.parse()?))
         }
 
-        let mut bags = HashMap::new();
+        let mut bags = FastHashMap::default();
         for line in s.lines() {
             let (left, right) = line.split_once(" bags contain ").ctx("bags contain")?;
             let contents = if right == "no other bags." {

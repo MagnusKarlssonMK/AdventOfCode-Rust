@@ -1,6 +1,6 @@
 //! Emulator for the Assembunny computer used in days 12 and 23
 use crate::aoc_util::error::*;
-use std::collections::HashMap;
+use crate::aoc_util::hash::FastHashMap;
 use std::str::FromStr;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,7 +35,7 @@ fn str_to_reg(s: &str) -> Result<char, AocError> {
 }
 
 pub struct Registers {
-    regs: HashMap<char, i32>,
+    regs: FastHashMap<char, i32>,
 }
 
 impl Default for Registers {

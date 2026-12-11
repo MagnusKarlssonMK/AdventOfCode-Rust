@@ -7,11 +7,13 @@
 //!
 //! Then to solve the problem, Held-Karp algorithm is used to find the shortest paths for both
 //! part 1 and part 2 in one go.
-use crate::aoc_util::{error::*, grid::Grid, point::*};
-use std::{
-    collections::{HashMap, HashSet, VecDeque},
-    str::FromStr,
+use crate::aoc_util::{
+    error::*,
+    grid::Grid,
+    hash::{FastHashMap, FastHashSet},
+    point::*,
 };
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -29,7 +31,7 @@ impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         fn add_edge(
-            graph: &mut HashMap<char, HashMap<char, usize>>,
+            graph: &mut FastHashMap<char, FastHashMap<char, usize>>,
             a: char,
             b: char,
             steps: usize,
@@ -39,7 +41,7 @@ impl FromStr for InputData {
         }
 
         let grid = Grid::parse(s);
-        let digits: HashMap<_, _> = grid
+        let digits: FastHashMap<_, _> = grid
             .elements
             .iter()
             .enumerate()
@@ -49,8 +51,8 @@ impl FromStr for InputData {
         let nbr_of_digits = digits.keys().len();
 
         // Build adjacency map with BFS from the found digits
-        let mut graph: HashMap<char, HashMap<char, usize>> = HashMap::new();
-        let mut seen = HashSet::new();
+        let mut graph: FastHashMap<char, FastHashMap<char, usize>> = FastHashMap::default();
+        let mut seen = FastHashSet::default();
         let mut queue = VecDeque::new();
         // Paths go both ways, i.e. we can skip one starting point and still find all connections to it
         for (start_point, start_digit) in digits.iter() {

@@ -8,9 +8,10 @@
 use crate::aoc_util::{
     error::{AocError, OptionExt},
     grid::Grid,
+    hash::FastHashSet,
     point::Point,
 };
-use std::{collections::HashSet, str::FromStr};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -76,7 +77,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve(&self) -> (usize, String) {
-        let mut dots: HashSet<_> = self.initial_points.iter().copied().collect();
+        let mut dots: FastHashSet<_> = self.initial_points.iter().copied().collect();
         let mut width = dots
             .iter()
             .max_by_key(|d| d.x)
@@ -89,7 +90,7 @@ impl InputData {
             .y;
         let mut p1 = 0;
         for (idx, fold) in self.foldings.iter().enumerate() {
-            let mut new_dots = HashSet::new();
+            let mut new_dots = FastHashSet::default();
             match fold {
                 Folding::AlongX(v) => {
                     for dot in &dots {

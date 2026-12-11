@@ -13,11 +13,12 @@
 //! larger than the empty node's capacity as walls. Once there, moving G one column to the left
 //! takes a single move; each further column takes 5 moves (the empty node has to loop around G),
 //! so add 1 + 5 * (max_x - 1) for walking G to the top-left.
-use crate::aoc_util::{error::*, point::*};
-use std::{
-    collections::{HashMap, HashSet, VecDeque},
-    str::FromStr,
+use crate::aoc_util::{
+    error::*,
+    hash::{FastHashMap, FastHashSet},
+    point::*,
 };
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -109,10 +110,11 @@ impl InputData {
     }
 
     fn solve_part2(&self) -> Result<usize, AocError> {
-        let adj: HashMap<_, _> = self.filesystem.iter().map(|(p, n)| (*p, *n)).collect();
+        let adj: FastHashMap<_, _> = self.filesystem.iter().map(|(p, n)| (*p, *n)).collect();
         // BFS the empty node to the left of G, avoiding nodes too full for it to absorb.
         let node_g_left = Point::new(self.x_max - 1, 0);
-        let mut seen = HashSet::from([self.zero.0]);
+        let mut seen = FastHashSet::default();
+        seen.insert(self.zero.0);
         let mut queue = VecDeque::from([(self.zero.0, 0)]);
         while let Some((next_node, steps)) = queue.pop_front() {
             if next_node == node_g_left {

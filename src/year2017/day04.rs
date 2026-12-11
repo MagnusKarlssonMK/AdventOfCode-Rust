@@ -3,8 +3,7 @@
 //! Split each passphrase into words. Part 1 counts passphrases where all words are unique. Part 2
 //! counts passphrases where no word is an anagram of another, which is checked by sorting the
 //! letters of each word.
-use crate::aoc_util::error::AocError;
-use std::collections::HashSet;
+use crate::aoc_util::{error::AocError, hash::FastHashSet};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data = InputData::try_from(input)?;
@@ -20,12 +19,12 @@ struct Passphrase<'a> {
 
 impl<'a> Passphrase<'a> {
     fn is_valid_simple(&self) -> bool {
-        let mut seen: HashSet<String> = HashSet::new();
+        let mut seen: FastHashSet<String> = FastHashSet::default();
         self.words.iter().all(|word| seen.insert(word.to_string()))
     }
 
     fn is_valid_advanced(&self) -> bool {
-        let mut seen: HashSet<String> = HashSet::new();
+        let mut seen: FastHashSet<String> = FastHashSet::default();
         self.words.iter().all(|word| {
             let mut sorted: Vec<char> = word.chars().collect();
             sorted.sort_unstable();

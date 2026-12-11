@@ -1,6 +1,9 @@
 //! # 2020 day 4 - Passport Processing
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashMap,
+};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -88,7 +91,7 @@ impl Field {
 }
 
 struct Passport {
-    fields: HashMap<Field, String>,
+    fields: FastHashMap<Field, String>,
 }
 
 impl FromStr for Passport {

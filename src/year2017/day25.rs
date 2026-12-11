@@ -2,11 +2,11 @@
 //!
 //! Brute forcing the simulation using a hashset to store current ones on the tape. The main
 //! headache is parsing the input file.
-use crate::aoc_util::error::*;
-use std::{
-    collections::{HashMap, HashSet},
-    str::FromStr,
+use crate::aoc_util::{
+    error::*,
+    hash::{FastHashMap, FastHashSet},
 };
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -29,7 +29,7 @@ type StateKey = (char, u8);
 struct InputData {
     begin_state: char,
     checksum: u64,
-    blueprint: HashMap<StateKey, Action>,
+    blueprint: FastHashMap<StateKey, Action>,
 }
 
 impl FromStr for InputData {
@@ -49,7 +49,7 @@ impl FromStr for InputData {
                 return Err(AocError::Invalid(h2.to_string()));
             }
         };
-        let mut blueprint = HashMap::new();
+        let mut blueprint = FastHashMap::default();
         // tbd - parse the remaining blocks in parts into blueprint
         // The combination of lines "In state X:" and "If the current value is Y:" gives the StateKey (X, Y), where Y will be 0 or 1
         // The chunk of three lines in between are used to get the Action.
@@ -123,7 +123,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve_part1(&self) -> Result<usize, AocError> {
-        let mut tape_ones = HashSet::new();
+        let mut tape_ones = FastHashSet::default();
         let mut current_pos: i64 = 0;
         let mut current_state = self.begin_state;
         let mut current_val = 0u8;

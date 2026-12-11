@@ -8,8 +8,8 @@
 //!
 //! Keep updating the frequency value, storing seen values in a hashset and stopping once a
 //! repeated value is found.
-use crate::aoc_util::error::*;
-use std::{collections::HashSet, str::FromStr};
+use crate::aoc_util::{error::*, hash::FastHashSet};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -44,7 +44,7 @@ impl InputData {
     fn solve_part2(&self) -> isize {
         let mut i: usize = 0;
         let mut freq: isize = 0;
-        let mut seen = HashSet::new();
+        let mut seen = FastHashSet::default();
         seen.insert(freq);
         loop {
             freq += self.changes[i];

@@ -5,8 +5,11 @@
 //! is worth 2^(matches - 1) points, while a card without a single match is worth nothing. For
 //! part 2, a card hands out one extra copy of each of the next matches cards, and the answer is
 //! the total number of copies once every card has handed out its copies in card order.
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::{collections::HashSet, str::FromStr, vec};
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashSet,
+};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -30,11 +33,11 @@ impl FromStr for Card {
             .and_then(|rest| rest.split_once(": "))
             .ctx("expected 'Card <id>: <numbers>'")?;
         let (left, right) = nbrs.split_once(" | ").ctx("card | delimiter")?;
-        let winning_nbrs: HashSet<u8> = left
+        let winning_nbrs: FastHashSet<u8> = left
             .split_whitespace()
             .map(|v| v.parse())
             .collect::<Result<_, _>>()?;
-        let draw_nbrs: HashSet<u8> = right
+        let draw_nbrs: FastHashSet<u8> = right
             .split_whitespace()
             .map(|v| v.parse())
             .collect::<Result<_, _>>()?;

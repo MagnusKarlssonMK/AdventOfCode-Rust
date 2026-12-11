@@ -2,11 +2,11 @@
 //!
 //! Rating fields are converted to indices while parsing, so workflow rules can read and split
 //! ranges without re-validating names.
-use crate::aoc_util::error::{AocError, OptionExt};
-use std::{
-    collections::{HashMap, VecDeque},
-    str::FromStr,
+use crate::aoc_util::{
+    error::{AocError, OptionExt},
+    hash::FastHashMap,
 };
+use std::{collections::VecDeque, str::FromStr};
 
 const X: usize = 0;
 const M: usize = 1;
@@ -160,7 +160,7 @@ impl Rule {
 }
 
 struct InputData {
-    workflows: HashMap<String, Vec<Rule>>,
+    workflows: FastHashMap<String, Vec<Rule>>,
     ratings: Vec<Rating>,
 }
 
@@ -169,7 +169,7 @@ impl FromStr for InputData {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let (wf, rt) = s.split_once("\n\n").ctx("block separator missing")?;
-        let mut workflows = HashMap::new();
+        let mut workflows = FastHashMap::default();
         for line in wf.lines() {
             let (label, flow) = line
                 .trim_end_matches('}')

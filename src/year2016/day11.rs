@@ -6,11 +6,11 @@
 //! this abstraction causes the state space to explode with different permutations of isotopes in
 //! the same overall state, just different names on the corresponding positions). For part 2,
 //! simply add 2 isotopes with both generators and microchips on the first floor and run again.
-use crate::aoc_util::error::*;
-use std::{
-    collections::{HashMap, HashSet, VecDeque},
-    str::FromStr,
+use crate::aoc_util::{
+    error::*,
+    hash::{FastHashMap, FastHashSet},
 };
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -97,7 +97,7 @@ impl State {
 
     /// Checks if current state is valid, i.e. all chips are safe.
     fn is_valid(&self) -> bool {
-        let generator_floors: HashSet<_> =
+        let generator_floors: FastHashSet<_> =
             self.isotopes.iter().map(|i| i.generator_floor).collect();
         self.isotopes
             .iter()
@@ -128,7 +128,7 @@ impl Isotope {
 
     /// A microchip is safe when it shares its floor with its own generator, or when no generator
     /// is present on its floor (an unaccompanied chip among other generators gets fried).
-    fn is_safe(&self, generator_floors: &HashSet<usize>) -> bool {
+    fn is_safe(&self, generator_floors: &FastHashSet<usize>) -> bool {
         self.microchip_floor == self.generator_floor
             || !generator_floors.contains(&self.microchip_floor)
     }
@@ -144,7 +144,7 @@ impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let mut top_floor = 0;
-        let mut items: HashMap<&str, Vec<Option<usize>>> = HashMap::new();
+        let mut items: FastHashMap<&str, Vec<Option<usize>>> = FastHashMap::default();
         for (floor, line) in s.lines().enumerate() {
             top_floor = floor;
             let words: Vec<_> = line
@@ -189,7 +189,7 @@ impl InputData {
             });
         }
         parts.sort_unstable();
-        let mut seen = HashSet::new();
+        let mut seen = FastHashSet::default();
         let state = State {
             elevator_floor: 0,
             isotopes: parts,

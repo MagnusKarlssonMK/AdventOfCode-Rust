@@ -9,11 +9,13 @@
 //! For the second part, we need to figure out the orientation based on three given coordinates,
 //! which is quite similar to aligning the orientation of a QR code. Generate all transformations
 //! of the given points and try until it matches the given reference values.
-use crate::aoc_util::{error::AocError, grid::Grid, point::*};
-use std::{
-    collections::{HashMap, HashSet},
-    str::FromStr,
+use crate::aoc_util::{
+    error::AocError,
+    grid::Grid,
+    hash::{FastHashMap, FastHashSet},
+    point::*,
 };
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -36,7 +38,7 @@ struct InputData {
 impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let mut light_connections = HashMap::new();
+        let mut light_connections = FastHashMap::default();
         for line in s.lines() {
             let (left, right) = line
                 .split_once('-')
@@ -46,11 +48,11 @@ impl FromStr for InputData {
                 let light2 = r.parse()?;
                 light_connections
                     .entry(light1)
-                    .or_insert(HashSet::new())
+                    .or_insert(FastHashSet::default())
                     .insert(light2);
                 light_connections
                     .entry(light2)
-                    .or_insert(HashSet::new())
+                    .or_insert(FastHashSet::default())
                     .insert(light1);
             }
         }
@@ -69,7 +71,8 @@ impl FromStr for InputData {
             .find(|(_, v)| v.len() == 2)
             .ok_or_else(|| AocError::Invalid("found no corner".to_string()))?;
         light_grid.set_point(&ORIGIN, *start_value);
-        let mut seen = HashSet::from([*start_value]);
+        let mut seen = FastHashSet::default();
+        seen.insert(*start_value);
         // Fill the first row
         'outer: for p in (1..side_len).map(|x| Point::new(x as i32, 0)) {
             for next_val in neighbors {

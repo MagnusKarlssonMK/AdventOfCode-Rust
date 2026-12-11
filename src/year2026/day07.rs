@@ -13,8 +13,8 @@
 //!
 //! Note that the system is under-determined, as there are a few decoys in the input that can't be
 //! located, but those can safely be ignored.
-use crate::aoc_util::{error::AocError, frac::*, point::*};
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::AocError, frac::*, hash::FastHashMap, point::*};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -24,20 +24,20 @@ pub fn solve(input: &str) -> Result<(String, String), AocError> {
 
 #[derive(Clone, Debug)]
 struct Equation {
-    lhs: HashMap<usize, Frac>, // name id, multiplier
-    rhs: HashMap<usize, Frac>, // point index, multiplier
+    lhs: FastHashMap<usize, Frac>, // name id, multiplier
+    rhs: FastHashMap<usize, Frac>, // point index, multiplier
 }
 
 struct InputData {
     equations: Vec<Equation>,
-    name_ids: HashMap<String, usize>,
+    name_ids: FastHashMap<String, usize>,
     points: Vec<Point>,
 }
 
 impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let mut name_ids = HashMap::new();
+        let mut name_ids = FastHashMap::default();
         let mut points = Vec::new();
         let mut add_name = |name: &str| {
             if let Some(id) = name_ids.get(name) {
@@ -63,31 +63,35 @@ impl FromStr for InputData {
                 [n1, "is", "at", p] => {
                     let id1 = add_name(n1);
                     let point = add_point(&p.parse()?);
-                    equations.push(Equation {
-                        lhs: HashMap::from([(id1, Frac::from(1))]),
-                        rhs: HashMap::from([(point, Frac::from(1))]),
-                    });
+                    let mut lhs = FastHashMap::default();
+                    let mut rhs = FastHashMap::default();
+                    lhs.insert(id1, Frac::from(1));
+                    rhs.insert(point, Frac::from(1));
+                    equations.push(Equation { lhs, rhs });
                 }
                 [n1, "is", p, "from", n2] => {
                     let id1 = add_name(n1);
                     let id2 = add_name(n2);
                     let point = add_point(&p.parse()?);
-                    equations.push(Equation {
-                        lhs: HashMap::from([(id1, Frac::from(1)), (id2, Frac::from(-1))]),
-                        rhs: HashMap::from([(point, Frac::from(1))]),
-                    });
+                    let mut lhs = FastHashMap::default();
+                    let mut rhs = FastHashMap::default();
+                    lhs.extend([(id1, Frac::from(1)), (id2, Frac::from(-1))]);
+                    rhs.insert(point, Frac::from(1));
+                    equations.push(Equation { lhs, rhs });
                 }
                 [n1, "is", "between", n2, "and", n3] => {
                     let id1 = add_name(n1);
                     let id2 = add_name(n2);
                     let id3 = add_name(n3);
+                    let mut lhs = FastHashMap::default();
+                    lhs.extend([
+                        (id1, Frac::from(2)),
+                        (id2, Frac::from(-1)),
+                        (id3, Frac::from(-1)),
+                    ]);
                     equations.push(Equation {
-                        lhs: HashMap::from([
-                            (id1, Frac::from(2)),
-                            (id2, Frac::from(-1)),
-                            (id3, Frac::from(-1)),
-                        ]),
-                        rhs: HashMap::new(),
+                        lhs,
+                        rhs: FastHashMap::default(),
                     });
                 }
                 _ => {

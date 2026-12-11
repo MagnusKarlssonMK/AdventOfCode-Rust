@@ -6,9 +6,10 @@
 //! in a set, and the two parts differ only in the number of knots (2 and 10).
 use crate::aoc_util::{
     error::{AocError, OptionExt},
+    hash::FastHashSet,
     point::*,
 };
-use std::{collections::HashSet, str::FromStr};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -62,7 +63,8 @@ impl InputData {
     fn get_nbr_tail_positions(&self, nbr_knots: usize) -> usize {
         debug_assert!(nbr_knots > 0);
         let mut knotpos = vec![ORIGIN; nbr_knots];
-        let mut tail_seen = HashSet::from([ORIGIN]);
+        let mut tail_seen = FastHashSet::default();
+        tail_seen.insert(ORIGIN);
         for &(dir, steps) in &self.motions {
             for _ in 0..steps {
                 knotpos[0] += dir;

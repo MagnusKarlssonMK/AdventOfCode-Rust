@@ -1,6 +1,6 @@
 //! # 2015 day 3 - Perfectly Spherical Houses in a Vacuum
-use crate::aoc_util::{error::AocError, point::*};
-use std::{collections::HashSet, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashSet, point::*};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -36,7 +36,8 @@ impl FromStr for InputData {
 impl InputData {
     fn solve_part1(&self) -> usize {
         let mut santa = ORIGIN;
-        let mut visited = HashSet::from([santa]);
+        let mut visited = FastHashSet::default();
+        visited.insert(santa);
         for step in &self.steps {
             santa += *step;
             visited.insert(santa);
@@ -47,7 +48,8 @@ impl InputData {
     fn solve_part2(&self) -> usize {
         let mut santa = ORIGIN;
         let mut robosanta = ORIGIN;
-        let mut visited = HashSet::from([santa]);
+        let mut visited = FastHashSet::default();
+        visited.insert(santa);
         for (count, step) in self.steps.iter().enumerate() {
             if count.is_multiple_of(2) {
                 santa += *step;

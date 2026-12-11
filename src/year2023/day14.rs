@@ -4,8 +4,8 @@
 //! routine handles all four directions via const-generic axis and slide parameters; part 1 tilts
 //! once north. Part 2 repeats the north/west/south/east cycle, detecting a repeated dish state to
 //! skip ahead to the billionth cycle.
-use crate::aoc_util::{error::AocError, grid::Grid, point::Point};
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::AocError, grid::Grid, hash::FastHashMap, point::Point};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -128,7 +128,7 @@ impl InputData {
 
     fn solve_part2(&self) -> Result<usize, AocError> {
         let mut dish = self.dish.clone();
-        let mut seen = HashMap::new();
+        let mut seen = FastHashMap::default();
         let mut loads = Vec::new();
 
         // Keep running cycles until a previously seen state if found, storing load values along the way.

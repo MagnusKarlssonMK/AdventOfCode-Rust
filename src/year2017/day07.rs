@@ -1,6 +1,6 @@
 //! # 2017 day 7 - Recursive Circus
-use crate::aoc_util::error::AocError;
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashMap};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -45,7 +45,7 @@ impl FromStr for Program {
 }
 
 struct InputData {
-    programs: HashMap<String, Program>,
+    programs: FastHashMap<String, Program>,
     root: String,
 }
 
@@ -60,7 +60,7 @@ impl FromStr for InputData {
                 return Err(AocError::Invalid(line.to_string()));
             }
         }
-        let mut parents: HashMap<String, String> = HashMap::new();
+        let mut parents: FastHashMap<String, String> = FastHashMap::default();
         for (p_name, prog) in name_and_prog_list.iter() {
             for leaf_name in prog.leafs.iter() {
                 parents.insert(leaf_name.clone(), p_name.clone());
@@ -73,7 +73,7 @@ impl FromStr for InputData {
             }
         }
         Ok(Self {
-            programs: HashMap::from_iter(name_and_prog_list),
+            programs: FastHashMap::from_iter(name_and_prog_list),
             root: root.ok_or_else(|| AocError::Invalid("no root".to_string()))?,
         })
     }
@@ -90,7 +90,7 @@ impl InputData {
     }
 
     fn get_weight_and_correction(&self, prog: &str) -> (usize, isize) {
-        let mut leafweights: HashMap<usize, Vec<String>> = HashMap::new();
+        let mut leafweights: FastHashMap<usize, Vec<String>> = FastHashMap::default();
         let mut leafcorrections: Vec<isize> = Vec::new();
         if self.programs[prog].leafs.is_empty() {
             return (self.programs[prog].weight, 0);

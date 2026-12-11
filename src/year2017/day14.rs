@@ -7,12 +7,10 @@ use super::knothash::*;
 use crate::aoc_util::{
     error::*,
     grid::Grid,
+    hash::{FastHashMap, FastHashSet},
     point::{NEIGHBORS_STRAIGHT, Point},
 };
-use std::{
-    collections::{HashMap, HashSet, VecDeque},
-    str::FromStr,
-};
+use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -25,7 +23,7 @@ pub fn solve(input: &str) -> Result<(String, String), AocError> {
 const GRID_SIZE: usize = 128;
 
 struct InputData {
-    graph: HashMap<Point, HashSet<Point>>,
+    graph: FastHashMap<Point, FastHashSet<Point>>,
 }
 
 impl FromStr for InputData {
@@ -42,9 +40,9 @@ impl FromStr for InputData {
                 knot >>= 1;
             }
         }
-        let mut graph = HashMap::new();
+        let mut graph = FastHashMap::default();
         for (p, _) in grid.enumerate_points_where(|c| *c == '1') {
-            graph.insert(p, HashSet::new()); // Insert with an empty list first; a node might not have any neighbors at all
+            graph.insert(p, FastHashSet::default()); // Insert with an empty list first; a node might not have any neighbors at all
             for n in NEIGHBORS_STRAIGHT
                 .iter()
                 .map(|d| *d + p)
@@ -64,7 +62,7 @@ impl InputData {
 
     fn solve_part2(&self) -> usize {
         let mut groups = 0;
-        let mut seen = HashSet::new();
+        let mut seen = FastHashSet::default();
         let mut queue = VecDeque::new();
         for square in self.graph.keys() {
             if seen.contains(square) {

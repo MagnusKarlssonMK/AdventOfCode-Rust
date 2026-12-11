@@ -6,8 +6,8 @@
 //! There could be optimizations made to increment in larger interval chunks by evaluating the
 //! current password more intelligently. But the current solution is still decently fast on modern
 //! hardware.
-use crate::aoc_util::error::AocError;
-use std::{collections::HashSet, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashSet};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -54,7 +54,7 @@ fn is_password_valid(pwd: &[u8]) -> bool {
     if !rule_one {
         return false;
     }
-    let mut rule_three = HashSet::new();
+    let mut rule_three = FastHashSet::default();
     for w in pwd.windows(2) {
         if w[0] == w[1] {
             rule_three.insert(w[0]);

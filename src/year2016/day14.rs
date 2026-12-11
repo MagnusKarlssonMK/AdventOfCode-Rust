@@ -6,8 +6,8 @@
 //!
 //! The per-index stretch chains are independent, so they are computed in parallel in batches; the
 //! triple/quintuple matching that follows is inherently sequential and cheap by comparison.
-use crate::aoc_util::{error::AocError, md5};
-use std::{collections::HashMap, fmt::Write, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashMap, md5};
+use std::{fmt::Write, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -108,7 +108,7 @@ impl InputData {
 /// 64th key once it can no longer be displaced by a later find, or `None` if
 /// the supplied range is too short.
 fn scan(hashes: &[[u8; 32]]) -> Option<usize> {
-    let mut triples: HashMap<u8, Vec<usize>> = HashMap::new();
+    let mut triples: FastHashMap<u8, Vec<usize>> = FastHashMap::default();
     let mut keys: Vec<usize> = Vec::with_capacity(KEYS_NEEDED);
 
     for (index, hex) in hashes.iter().enumerate() {

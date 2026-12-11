@@ -3,11 +3,7 @@
 //! Simulates each step by increasing every octopus once, propagating a flash to its eight
 //! neighbours, and recording which cells have already flashed so each is counted at most once.
 //! Part 1 sums flashes over 100 steps; part 2 finds the first step where every octopus flashes.
-use crate::aoc_util::{
-    error::AocError,
-    grid::Grid,
-    point::{NEIGHBORS_ALL, Point},
-};
+use crate::aoc_util::{error::AocError, grid::Grid, point::*};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {

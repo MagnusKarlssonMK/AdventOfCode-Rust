@@ -3,8 +3,8 @@
 //! Basically the Van Eck sequence. Seems to require brute-forcing, so part 2 is really slow and
 //! uses a lot of RAM to keep track of the counters for each number. Use u32 rather than usize to
 //! at least keep it somewhat under control.
-use crate::aoc_util::error::AocError;
-use std::{collections::HashMap, str::FromStr};
+use crate::aoc_util::{error::AocError, hash::FastHashMap};
+use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
     let solution_data: InputData = input.parse()?;
@@ -38,7 +38,7 @@ impl InputData {
             return self.start_list[rounds as usize - 1];
         }
 
-        let mut nbrs: HashMap<u32, u32> = earlier
+        let mut nbrs: FastHashMap<u32, u32> = earlier
             .iter()
             .enumerate()
             .map(|(i, &n)| (n, i as u32))
