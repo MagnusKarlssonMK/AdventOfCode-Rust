@@ -42,11 +42,19 @@ pub trait OptionExt<T> {
     /// Map `None` to [`AocError::Invalid`] with a description of what was expected. The
     /// description may be built dynamically.
     fn ctx(self, what: impl Into<String>) -> Result<T, AocError>;
+
+    /// Map `None` to [`AocError::Overflow`] with a description of the overflow. The
+    /// description may be built dynamically.
+    fn overflow(self, what: impl Into<String>) -> Result<T, AocError>;
 }
 
 impl<T> OptionExt<T> for Option<T> {
     fn ctx(self, what: impl Into<String>) -> Result<T, AocError> {
         self.ok_or_else(|| AocError::Invalid(what.into()))
+    }
+
+    fn overflow(self, what: impl Into<String>) -> Result<T, AocError> {
+        self.ok_or_else(|| AocError::Overflow(what.into()))
     }
 }
 
@@ -72,6 +80,30 @@ mod tests {
         assert_eq!(
             v.ctx(format!("value {}", 1)),
             Err(AocError::Invalid("value 1".to_string()))
+        );
+    }
+
+    #[test]
+    fn option_overflow_some_passes_through() {
+        let v: Option<u32> = Some(42);
+        assert_eq!(v.overflow("value"), Ok(42));
+    }
+
+    #[test]
+    fn option_overflow_none_becomes_overflow() {
+        let v: Option<u32> = None;
+        assert_eq!(
+            v.overflow("value"),
+            Err(AocError::Overflow("value".to_string()))
+        );
+    }
+
+    #[test]
+    fn option_overflow_accepts_owned_string() {
+        let v: Option<u32> = None;
+        assert_eq!(
+            v.overflow(format!("value {}", 1)),
+            Err(AocError::Overflow("value 1".to_string()))
         );
     }
 

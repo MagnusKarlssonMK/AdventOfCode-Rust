@@ -10,7 +10,7 @@
 //! every instruction to join any overlapping or adjacent ranges, since it will otherwise also
 //! explode in size rather quickly. Once all instructions have been processed, the answer can be
 //! determined from the final list of ranges.
-use crate::aoc_util::error::AocError;
+use crate::aoc_util::error::{AocError, OptionExt};
 use std::{ops::Range, str::FromStr};
 
 const ITEM_NUMBER: i64 = 2026;
@@ -88,7 +88,7 @@ impl AccInstruction {
             } else {
                 y.checked_sub(self.value)
             };
-            mapped.ok_or_else(|| AocError::Overflow("pre_image".to_string()))
+            mapped.overflow("pre_image")
         };
 
         let r1 = r.start..r.end.min(self.range.start);
@@ -156,7 +156,7 @@ impl InputData {
 
         id_ranges.iter().try_fold(0i64, |acc, range| {
             acc.checked_add(range.end - range.start)
-                .ok_or_else(|| AocError::Overflow("final count".to_string()))
+                .overflow("final count")
         })
     }
 }

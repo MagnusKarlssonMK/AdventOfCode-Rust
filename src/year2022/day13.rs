@@ -44,9 +44,7 @@ impl FromStr for Packet {
                         n = n
                             .checked_mul(10)
                             .and_then(|n| n.checked_add(d))
-                            .ok_or_else(|| {
-                                AocError::Overflow("packet integer overflow".to_string())
-                            })?;
+                            .overflow("packet integer overflow")?;
                     }
                     Value::Integer(n)
                 }

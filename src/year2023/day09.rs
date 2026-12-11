@@ -3,7 +3,7 @@
 //! Each history is extrapolated by building successive rows of differences between neighbouring
 //! values, stopping when a row is all zeroes. The next value is the last value of each row summed
 //! together. Part 2 reuses the same calculation on reversed histories to get the previous value.
-use crate::aoc_util::error::AocError;
+use crate::aoc_util::error::{AocError, OptionExt};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -43,9 +43,7 @@ impl InputData {
             } else {
                 find_next_number(line)?
             };
-            total
-                .checked_add(value)
-                .ok_or_else(|| AocError::Overflow("history total".to_string()))
+            total.checked_add(value).overflow("history total")
         })
     }
 
@@ -67,14 +65,10 @@ fn find_next_number(nbrs: &[isize]) -> Result<isize, AocError> {
     }
     let next_level: Vec<_> = nbrs
         .windows(2)
-        .map(|pair| {
-            pair[1]
-                .checked_sub(pair[0])
-                .ok_or_else(|| AocError::Overflow("history difference".to_string()))
-        })
+        .map(|pair| pair[1].checked_sub(pair[0]).overflow("history difference"))
         .collect::<Result<_, _>>()?;
     last.checked_add(find_next_number(&next_level)?)
-        .ok_or_else(|| AocError::Overflow("history extrapolation".to_string()))
+        .overflow("history extrapolation")
 }
 
 #[cfg(test)]

@@ -4,7 +4,7 @@
 //! For part 2, a `*` adjacent to exactly two part numbers is a gear, and its ratio is the
 //! product of those two numbers.
 use crate::aoc_util::{
-    error::AocError,
+    error::{AocError, OptionExt},
     hash::{FastHashMap, FastHashSet},
     point::*,
 };
@@ -58,7 +58,7 @@ impl FromStr for InputData {
                     number = number
                         .checked_mul(10)
                         .and_then(|n| n.checked_add(digit as u64))
-                        .ok_or_else(|| AocError::Overflow("part number overflow".to_string()))?;
+                        .overflow("part number overflow")?;
                     number_len += 1;
                 } else {
                     if number_len > 0 {

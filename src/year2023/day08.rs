@@ -108,7 +108,7 @@ fn checked_lcm(a: usize, b: usize) -> Result<usize, AocError> {
     let divisor = math::gcd(a, b);
     b.checked_div(divisor)
         .and_then(|reduced| a.checked_mul(reduced))
-        .ok_or_else(|| AocError::Overflow("least common multiple".to_string()))
+        .overflow("least common multiple")
 }
 
 impl InputData {

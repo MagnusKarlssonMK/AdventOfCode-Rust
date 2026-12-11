@@ -44,7 +44,7 @@ impl FromStr for Card {
         let wincount = winning_nbrs.intersection(&draw_nbrs).count();
         let score = if wincount > 0 {
             1u64.checked_shl(wincount as u32 - 1)
-                .ok_or_else(|| AocError::Overflow("card score overflow".to_string()))?
+                .overflow("card score overflow")?
         } else {
             0
         };

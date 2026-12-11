@@ -30,9 +30,7 @@ impl FromStr for MapEntry {
         if fields.next().is_some() {
             return Err(AocError::Invalid(format!("map range: {s}")));
         }
-        let end = source
-            .checked_add(range)
-            .ok_or_else(|| AocError::Overflow("map range end".to_string()))?;
+        let end = source.checked_add(range).overflow("map range end")?;
         Ok(Self {
             destination,
             source,
@@ -67,7 +65,7 @@ impl CategoryMap {
                     // Reorder so the intermediate value cannot go below zero, then check the sum.
                     *number = (*number - r.source)
                         .checked_add(r.destination)
-                        .ok_or_else(|| AocError::Overflow("mapped value".to_string()))?;
+                        .overflow("mapped value")?;
                     break;
                 }
             }
@@ -89,10 +87,10 @@ impl CategoryMap {
                     // At least some overlap
                     let mapped_low = (intersection_low - r.source)
                         .checked_add(r.destination)
-                        .ok_or_else(|| AocError::Overflow("mapped range".to_string()))?;
+                        .overflow("mapped range")?;
                     let mapped_high = (intersection_high - r.source)
                         .checked_add(r.destination)
-                        .ok_or_else(|| AocError::Overflow("mapped range".to_string()))?;
+                        .overflow("mapped range")?;
                     next_nbr_ranges.push((mapped_low, mapped_high));
                     if *low < intersection_low {
                         // The current range sticks out below the map
@@ -155,9 +153,7 @@ impl InputData {
     fn solve_part2(&self) -> Result<u64, AocError> {
         let mut seed_ranges = Vec::with_capacity(self.seeds.len() / 2);
         for pair in self.seeds.as_chunks::<2>().0 {
-            let end = pair[0]
-                .checked_add(pair[1])
-                .ok_or_else(|| AocError::Overflow("seed range end".to_string()))?;
+            let end = pair[0].checked_add(pair[1]).overflow("seed range end")?;
             seed_ranges.push((pair[0], end));
         }
         for category in &self.maps {

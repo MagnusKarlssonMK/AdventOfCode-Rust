@@ -47,7 +47,7 @@ impl FromStr for CubeSet {
             };
             *count = count
                 .checked_add(nbr.parse()?)
-                .ok_or_else(|| AocError::Overflow("cube count overflow".to_string()))?;
+                .overflow("cube count overflow")?;
         }
         Ok(Self { red, green, blue })
     }
