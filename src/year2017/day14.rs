@@ -8,7 +8,7 @@ use crate::aoc_util::{
     error::*,
     grid::Grid,
     hash::{FastHashMap, FastHashSet},
-    point::{NEIGHBORS_STRAIGHT, Point},
+    point::Point,
 };
 use std::{collections::VecDeque, str::FromStr};
 
@@ -43,7 +43,7 @@ impl FromStr for InputData {
         let mut graph = FastHashMap::default();
         for (p, _) in grid.enumerate_points_where(|c| *c == '1') {
             graph.insert(p, FastHashSet::default()); // Insert with an empty list first; a node might not have any neighbors at all
-            for n in NEIGHBORS_STRAIGHT
+            for n in Point::NEIGHBORS_STRAIGHT
                 .iter()
                 .map(|d| *d + p)
                 .filter(|n| grid.get_element(n) == Some('1'))

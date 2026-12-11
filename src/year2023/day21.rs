@@ -4,7 +4,7 @@
 //! BFS, counting only the ones whose step count has the same parity as the limit.
 //! Part 2: Solves it with three-point-formula to determine the coefficients in a quadratic
 //! formula, and calculate the answer from that.
-use crate::aoc_util::{error::AocError, grid::Grid, point::*};
+use crate::aoc_util::{error::AocError, grid::Grid, point::Point};
 use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -62,7 +62,7 @@ impl InputData {
             if steps == maxsteps {
                 continue;
             }
-            for d in NEIGHBORS_STRAIGHT {
+            for d in Point::NEIGHBORS_STRAIGHT {
                 let n = current_point + d;
                 let walkable = if expand {
                     let relative = Point::new(

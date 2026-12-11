@@ -4,7 +4,7 @@
 //! `noop` takes a single tick, while `addx` takes two ticks before changing the register. `run`
 //! owns that loop and calls a closure for every tick, so part 1 only sums signal strength at the
 //! six checkpoints, and part 2 only draws a pixel when it falls inside the sprite.
-use crate::aoc_util::{error::AocError, grid::*, point::*};
+use crate::aoc_util::{error::AocError, grid::*, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {

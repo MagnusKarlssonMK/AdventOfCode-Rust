@@ -5,7 +5,7 @@
 //! ship by it; the manhattan distance from the origin is then the answer.
 use crate::aoc_util::{
     error::{AocError, OptionExt},
-    point::*,
+    point::Point,
 };
 use std::str::FromStr;
 
@@ -34,10 +34,10 @@ impl FromStr for Instruction {
             return Err(AocError::Invalid(s.to_string()));
         }
         match instr {
-            'N' => Ok(Self::MoveDir(UP, value)),
-            'S' => Ok(Self::MoveDir(DOWN, value)),
-            'E' => Ok(Self::MoveDir(RIGHT, value)),
-            'W' => Ok(Self::MoveDir(LEFT, value)),
+            'N' => Ok(Self::MoveDir(Point::UP, value)),
+            'S' => Ok(Self::MoveDir(Point::DOWN, value)),
+            'E' => Ok(Self::MoveDir(Point::RIGHT, value)),
+            'W' => Ok(Self::MoveDir(Point::LEFT, value)),
             'L' => Ok(Self::TurnLeft(value)),
             'R' => Ok(Self::TurnRight(value)),
             'F' => Ok(Self::MoveForward(value)),
@@ -64,11 +64,11 @@ impl FromStr for InputData {
 
 impl InputData {
     fn get_travel_distance(&self, use_waypoint: bool) -> usize {
-        let mut position = ORIGIN;
+        let mut position = Point::ORIGIN;
         let mut direction = if use_waypoint {
             Point::new(10, -1)
         } else {
-            RIGHT
+            Point::RIGHT
         };
         for i in &self.instructions {
             match i {
@@ -94,7 +94,7 @@ impl InputData {
                 }
             }
         }
-        position.manhattan(&ORIGIN)
+        position.manhattan(&Point::ORIGIN)
     }
 
     fn solve_part1(&self) -> usize {

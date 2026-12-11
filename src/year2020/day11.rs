@@ -6,7 +6,7 @@
 //! The scan loops have been combined as much as possible both to shrink the code and to minimize
 //! the number of loops, at the cost of making it a bit harder to understand the logic from reading
 //! the code.
-use crate::aoc_util::{error::AocError, grid::*, point::*};
+use crate::aoc_util::{error::AocError, grid::*, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -54,24 +54,42 @@ impl InputData {
                 }
             };
             for x in 0..current.x_max {
-                scan(&Point::new(x as i32, 0), &DOWN);
-                scan(&Point::new(x as i32, (current.y_max - 1) as i32), &UP);
+                scan(&Point::new(x as i32, 0), &Point::DOWN);
+                scan(
+                    &Point::new(x as i32, (current.y_max - 1) as i32),
+                    &Point::UP,
+                );
                 if x != 0 {
-                    scan(&Point::new(x as i32, (current.y_max - 1) as i32), &DIAG_R_U);
-                    scan(&Point::new(x as i32, 0), &DIAG_R_D);
+                    scan(
+                        &Point::new(x as i32, (current.y_max - 1) as i32),
+                        &Point::DIAG_R_U,
+                    );
+                    scan(&Point::new(x as i32, 0), &Point::DIAG_R_D);
                 }
                 if x != current.x_max - 1 {
-                    scan(&Point::new(x as i32, (current.y_max - 1) as i32), &DIAG_L_U);
-                    scan(&Point::new(x as i32, 0), &DIAG_L_D);
+                    scan(
+                        &Point::new(x as i32, (current.y_max - 1) as i32),
+                        &Point::DIAG_L_U,
+                    );
+                    scan(&Point::new(x as i32, 0), &Point::DIAG_L_D);
                 }
             }
             for y in 0..current.y_max {
-                scan(&Point::new(0, y as i32), &RIGHT);
-                scan(&Point::new((current.x_max - 1) as i32, y as i32), &LEFT);
-                scan(&Point::new(0, y as i32), &DIAG_R_U);
-                scan(&Point::new(0, y as i32), &DIAG_R_D);
-                scan(&Point::new((current.x_max - 1) as i32, y as i32), &DIAG_L_U);
-                scan(&Point::new((current.x_max - 1) as i32, y as i32), &DIAG_L_D);
+                scan(&Point::new(0, y as i32), &Point::RIGHT);
+                scan(
+                    &Point::new((current.x_max - 1) as i32, y as i32),
+                    &Point::LEFT,
+                );
+                scan(&Point::new(0, y as i32), &Point::DIAG_R_U);
+                scan(&Point::new(0, y as i32), &Point::DIAG_R_D);
+                scan(
+                    &Point::new((current.x_max - 1) as i32, y as i32),
+                    &Point::DIAG_L_U,
+                );
+                scan(
+                    &Point::new((current.x_max - 1) as i32, y as i32),
+                    &Point::DIAG_L_D,
+                );
             }
 
             let next: Vec<_> = counts

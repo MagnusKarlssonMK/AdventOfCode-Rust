@@ -1,5 +1,5 @@
 //! # 2016 day 2 - Bathroom Security
-use crate::aoc_util::{error::AocError, grid::*, point::*};
+use crate::aoc_util::{error::AocError, grid::*, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -11,10 +11,10 @@ impl Point {
     #[inline]
     fn to_dir(input: char) -> Result<Self, AocError> {
         match input {
-            'L' => Ok(LEFT),
-            'R' => Ok(RIGHT),
-            'U' => Ok(UP),
-            'D' => Ok(DOWN),
+            'L' => Ok(Point::LEFT),
+            'R' => Ok(Point::RIGHT),
+            'U' => Ok(Point::UP),
+            'D' => Ok(Point::DOWN),
             _ => Err(AocError::Invalid(input.to_string())),
         }
     }

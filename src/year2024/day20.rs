@@ -12,8 +12,8 @@
 //! change after parsing, using this as an opportunity to check out multi-threading.
 use crate::aoc_util::{
     error::{AocError, OptionExt},
-    grid::*,
-    point::*,
+    grid::Grid,
+    point::Point,
     thread::*,
 };
 use std::{
@@ -43,7 +43,7 @@ impl FromStr for InputData {
         while let Some(&v) = grid_path.last()
             && v != end
         {
-            let next = NEIGHBORS_STRAIGHT
+            let next = Point::NEIGHBORS_STRAIGHT
                 .iter()
                 .map(|&n| v + n)
                 .find(|neighbor| {

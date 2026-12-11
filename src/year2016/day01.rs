@@ -1,5 +1,5 @@
 //! # 2016 day 1 - No Time for a Taxicab
-use crate::aoc_util::{error::AocError, hash::FastHashSet, point::*};
+use crate::aoc_util::{error::AocError, hash::FastHashSet, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -65,19 +65,19 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve_part1(&self) -> usize {
-        let mut direction = UP;
+        let mut direction = Point::UP;
         self.instructions
             .iter()
-            .fold(ORIGIN, |acc, instr| {
+            .fold(Point::ORIGIN, |acc, instr| {
                 let steps = instr.apply(&mut direction);
                 acc + direction * steps as i32
             })
-            .manhattan(&ORIGIN)
+            .manhattan(&Point::ORIGIN)
     }
 
     fn solve_part2(&self) -> Result<usize, AocError> {
-        let mut pos = ORIGIN;
-        let mut direction = UP;
+        let mut pos = Point::ORIGIN;
+        let mut direction = Point::UP;
         let mut seen: FastHashSet<Point> = FastHashSet::default();
         seen.insert(pos);
         for instr in &self.instructions {
@@ -85,7 +85,7 @@ impl InputData {
             for _ in 0..steps {
                 pos += direction;
                 if seen.contains(&pos) {
-                    return Ok(pos.manhattan(&ORIGIN));
+                    return Ok(pos.manhattan(&Point::ORIGIN));
                 }
                 seen.insert(pos);
             }

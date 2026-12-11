@@ -4,7 +4,7 @@
 //! start, then calculating the answer by dividing the number of steps taken by 2. For part 2,
 //! calculate the answer by first determining the area with the shoelace formula and then use that
 //! with Pick's theorem.
-use crate::aoc_util::{error::AocError, grid::Grid, point::*};
+use crate::aoc_util::{error::AocError, grid::Grid, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -23,28 +23,28 @@ fn next_direction(c: &char, in_dir: &Point) -> Option<Point> {
         Some(*in_dir)
     } else {
         match *in_dir {
-            UP => match c {
-                '|' => Some(UP),
-                '7' => Some(LEFT),
-                'F' => Some(RIGHT),
+            Point::UP => match c {
+                '|' => Some(Point::UP),
+                '7' => Some(Point::LEFT),
+                'F' => Some(Point::RIGHT),
                 _ => None,
             },
-            DOWN => match c {
-                '|' => Some(DOWN),
-                'J' => Some(LEFT),
-                'L' => Some(RIGHT),
+            Point::DOWN => match c {
+                '|' => Some(Point::DOWN),
+                'J' => Some(Point::LEFT),
+                'L' => Some(Point::RIGHT),
                 _ => None,
             },
-            LEFT => match c {
-                '-' => Some(LEFT),
-                'L' => Some(UP),
-                'F' => Some(DOWN),
+            Point::LEFT => match c {
+                '-' => Some(Point::LEFT),
+                'L' => Some(Point::UP),
+                'F' => Some(Point::DOWN),
                 _ => None,
             },
-            RIGHT => match c {
-                '-' => Some(RIGHT),
-                'J' => Some(UP),
-                '7' => Some(DOWN),
+            Point::RIGHT => match c {
+                '-' => Some(Point::RIGHT),
+                'J' => Some(Point::UP),
+                '7' => Some(Point::DOWN),
                 _ => None,
             },
             _ => None,
@@ -71,7 +71,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve(&self) -> Result<(usize, usize), AocError> {
-        let mut current_dir = NEIGHBORS_STRAIGHT
+        let mut current_dir = Point::NEIGHBORS_STRAIGHT
             .into_iter()
             .find(|d| {
                 self.grid

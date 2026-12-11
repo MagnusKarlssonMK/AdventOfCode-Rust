@@ -5,7 +5,7 @@
 //! for part 1, the candidate neighbor point can only be at most one higher than current point (but
 //! much lower is allowed), while when going backwards for part 2 the current point can be at most
 //! one higher than the candidate neighbor point.
-use crate::aoc_util::{error::AocError, grid::*, point::*};
+use crate::aoc_util::{error::AocError, grid::Grid, point::Point};
 use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -60,7 +60,7 @@ impl InputData {
             if (!backwards && current_point == self.end) || (backwards && current_value == 'a') {
                 return Ok(steps);
             }
-            for neighbor in NEIGHBORS_STRAIGHT.iter().map(|&n| n + current_point) {
+            for neighbor in Point::NEIGHBORS_STRAIGHT.iter().map(|&n| n + current_point) {
                 if let Some(n_value) = self.grid.get_element(&neighbor) {
                     let index = self.grid.get_index(&neighbor);
                     if seen[index] {

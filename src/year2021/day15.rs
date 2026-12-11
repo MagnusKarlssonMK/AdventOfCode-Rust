@@ -2,7 +2,7 @@
 //!
 //! Pretty much a standard A* solution, with the only complication of dealing with the expanded map
 //! in part 2.
-use crate::aoc_util::{error::AocError, grid::Grid, point::*};
+use crate::aoc_util::{error::AocError, grid::Grid, point::Point};
 use std::{collections::BinaryHeap, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -86,7 +86,7 @@ impl InputData {
     fn lowest_risk(&self, scale: usize) -> Result<usize, AocError> {
         let width = self.cave.x_max * scale;
         let height = self.cave.y_max * scale;
-        let start = ORIGIN;
+        let start = Point::ORIGIN;
         let end = Point::new(width as i32 - 1, height as i32 - 1);
         let mut seen = Grid::new(width, height, &false);
         let mut queue = BinaryHeap::from([State {
@@ -104,7 +104,10 @@ impl InputData {
                 continue;
             }
             seen.set_point(&state.point, true);
-            for neighbor in NEIGHBORS_STRAIGHT.into_iter().map(|d| state.point + d) {
+            for neighbor in Point::NEIGHBORS_STRAIGHT
+                .into_iter()
+                .map(|d| state.point + d)
+            {
                 if let Some(s) = seen.get_ref(&neighbor)
                     && *s
                 {
@@ -166,7 +169,7 @@ mod tests {
         let a = State {
             heuristic: 3,
             risk: 2,
-            point: ORIGIN,
+            point: Point::ORIGIN,
         };
         let b = State {
             heuristic: 3,

@@ -17,7 +17,7 @@
 //! would be in fractions of a ms.
 use crate::aoc_util::error::AocError;
 use crate::aoc_util::hash::FastHashSet;
-use crate::aoc_util::{grid::*, point::*};
+use crate::aoc_util::{grid::Grid, point::Point};
 use std::collections::VecDeque;
 use std::str::FromStr;
 
@@ -57,7 +57,7 @@ impl InputData {
         let mut seen = FastHashSet::default();
         let exit = Point::new(self.dims as i32 - 1, self.dims as i32 - 1);
         let mut queue = VecDeque::new();
-        queue.push_back((ORIGIN, 0, Point::new(-1, -1)));
+        queue.push_back((Point::ORIGIN, 0, Point::new(-1, -1)));
 
         while let Some((current, steps, previous)) = queue.pop_front() {
             if current == exit {
@@ -67,7 +67,7 @@ impl InputData {
                 continue;
             }
             seen.insert(current);
-            for neighbor in NEIGHBORS_STRAIGHT.iter().map(|n| *n + current) {
+            for neighbor in Point::NEIGHBORS_STRAIGHT.iter().map(|n| *n + current) {
                 if let Some(&v) = grid.get_ref(&neighbor) {
                     if v == '#' || neighbor == previous {
                         continue;

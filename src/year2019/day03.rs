@@ -12,7 +12,7 @@
 //! lists.
 use crate::aoc_util::{
     error::{AocError, OptionExt},
-    point::*,
+    point::Point,
 };
 use std::{collections::HashSet, str::FromStr};
 
@@ -25,10 +25,10 @@ pub fn solve(input: &str) -> Result<(String, String), AocError> {
 impl Point {
     fn dir_to_point(d: char) -> Result<Self, AocError> {
         match d {
-            'R' => Ok(RIGHT),
-            'L' => Ok(LEFT),
-            'U' => Ok(UP),
-            'D' => Ok(DOWN),
+            'R' => Ok(Point::RIGHT),
+            'L' => Ok(Point::LEFT),
+            'U' => Ok(Point::UP),
+            'D' => Ok(Point::DOWN),
             _ => Err(AocError::Invalid(d.to_string())),
         }
     }
@@ -58,12 +58,12 @@ impl FromStr for Wire {
 
 impl Wire {
     fn walk(&self) -> Vec<Point> {
-        let mut pos = ORIGIN;
+        let mut pos = Point::ORIGIN;
         let mut points = Vec::new();
         for (p, v) in &self.instructions {
             for _ in 0..*v {
                 pos += *p;
-                if pos != ORIGIN {
+                if pos != Point::ORIGIN {
                     points.push(pos);
                 }
             }
@@ -100,7 +100,7 @@ impl InputData {
         let mut p1 = Vec::new();
         let mut p2 = Vec::new();
         for i in intersections {
-            p1.push(i.manhattan(&ORIGIN));
+            p1.push(i.manhattan(&Point::ORIGIN));
             let w1_steps = w1_points
                 .iter()
                 .position(|n| n == i)

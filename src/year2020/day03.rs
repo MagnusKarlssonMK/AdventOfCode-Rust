@@ -1,5 +1,5 @@
 //! # 2020 day 3 - Toboggan Trajectory
-use crate::aoc_util::{error::AocError, grid::*, point::*};
+use crate::aoc_util::{error::AocError, grid::*, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -25,7 +25,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn count_trees(&self, step: &Point) -> usize {
-        let mut pos = ORIGIN;
+        let mut pos = Point::ORIGIN;
         let mut count = 0;
         while let Some(e) = self.grid.get_element(&pos) {
             if e == '#' {

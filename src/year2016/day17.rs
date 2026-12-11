@@ -2,7 +2,7 @@
 //!
 //! A brute force BFS solution exploring every possible path, using a state consisting of the
 //! current point and the path taken to get there.
-use crate::aoc_util::{error::*, md5, point::*};
+use crate::aoc_util::{error::*, md5, point::Point};
 use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -17,7 +17,12 @@ const TARGET: Point = Point::new(GRID_SIZE - 1, GRID_SIZE - 1);
 /// Character to direction mapping.
 /// The order must match the puzzle's Up/Down/Left/Right, since each hex digit of the hash maps to
 /// the direction in that order.
-const DIRECTIONS: [(char, Point); 4] = [('U', UP), ('D', DOWN), ('L', LEFT), ('R', RIGHT)];
+const DIRECTIONS: [(char, Point); 4] = [
+    ('U', Point::UP),
+    ('D', Point::DOWN),
+    ('L', Point::LEFT),
+    ('R', Point::RIGHT),
+];
 
 /// The `index`-th hex digit of `digest`, as a nibble value (0..=15).
 fn hex_nibble(digest: &[u8], index: usize) -> u8 {
@@ -71,7 +76,7 @@ impl InputData {
     /// BFS every path to the vault; returns the shortest path and the longest path length.
     fn solve(&self) -> Result<(String, usize), AocError> {
         let mut queue = VecDeque::from([State {
-            point: ORIGIN,
+            point: Point::ORIGIN,
             path: "".to_string(),
         }]);
         let mut shortest = None;

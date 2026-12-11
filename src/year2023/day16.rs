@@ -6,7 +6,7 @@ use crate::aoc_util::{
     error::AocError,
     grid::Grid,
     hash::{FastHashMap, FastHashSet},
-    point::*,
+    point::Point,
 };
 use std::{collections::VecDeque, str::FromStr};
 
@@ -28,36 +28,36 @@ struct InputData {
 
 fn bounces(c: &char, direction: &Point) -> bool {
     match *direction {
-        UP | DOWN => *c == '/' || *c == '\\' || *c == '-',
-        LEFT | RIGHT => *c == '/' || *c == '\\' || *c == '|',
+        Point::UP | Point::DOWN => *c == '/' || *c == '\\' || *c == '-',
+        Point::LEFT | Point::RIGHT => *c == '/' || *c == '\\' || *c == '|',
         _ => false,
     }
 }
 
 fn get_next_directions(c: &char, direction: &Point) -> Vec<Point> {
     match *direction {
-        UP => match *c {
-            '-' => vec![LEFT, RIGHT],
-            '/' => vec![RIGHT],
-            '\\' => vec![LEFT],
+        Point::UP => match *c {
+            '-' => vec![Point::LEFT, Point::RIGHT],
+            '/' => vec![Point::RIGHT],
+            '\\' => vec![Point::LEFT],
             _ => vec![],
         },
-        DOWN => match *c {
-            '-' => vec![LEFT, RIGHT],
-            '/' => vec![LEFT],
-            '\\' => vec![RIGHT],
+        Point::DOWN => match *c {
+            '-' => vec![Point::LEFT, Point::RIGHT],
+            '/' => vec![Point::LEFT],
+            '\\' => vec![Point::RIGHT],
             _ => vec![],
         },
-        LEFT => match *c {
-            '|' => vec![UP, DOWN],
-            '/' => vec![DOWN],
-            '\\' => vec![UP],
+        Point::LEFT => match *c {
+            '|' => vec![Point::UP, Point::DOWN],
+            '/' => vec![Point::DOWN],
+            '\\' => vec![Point::UP],
             _ => vec![],
         },
-        RIGHT => match *c {
-            '|' => vec![UP, DOWN],
-            '/' => vec![UP],
-            '\\' => vec![DOWN],
+        Point::RIGHT => match *c {
+            '|' => vec![Point::UP, Point::DOWN],
+            '/' => vec![Point::UP],
+            '\\' => vec![Point::DOWN],
             _ => vec![],
         },
         _ => vec![],
@@ -85,7 +85,7 @@ impl FromStr for InputData {
         }
         for p in &points {
             // Find the closest neighbor in each direction that splits or bounces the light
-            'neighbors: for d in &NEIGHBORS_STRAIGHT {
+            'neighbors: for d in &Point::NEIGHBORS_STRAIGHT {
                 let mut next = *p + *d;
                 while let Some(n) = grid.get_element(&next) {
                     if bounces(&n, d) {
@@ -143,19 +143,19 @@ impl InputData {
     }
 
     fn solve_part1(&self) -> usize {
-        self.energized_from((Point::new(-1, 0), RIGHT))
+        self.energized_from((Point::new(-1, 0), Point::RIGHT))
     }
 
     fn solve_part2(&self) -> usize {
         let mut starting_points = Vec::new();
         // Also insert all starting points one step outside the grid in each direction
         for x in 0..self.x_max {
-            starting_points.push((Point::new(x, -1), DOWN));
-            starting_points.push((Point::new(x, self.y_max), UP));
+            starting_points.push((Point::new(x, -1), Point::DOWN));
+            starting_points.push((Point::new(x, self.y_max), Point::UP));
         }
         for y in 0..self.y_max {
-            starting_points.push((Point::new(-1, y), RIGHT));
-            starting_points.push((Point::new(self.x_max, y), LEFT));
+            starting_points.push((Point::new(-1, y), Point::RIGHT));
+            starting_points.push((Point::new(self.x_max, y), Point::LEFT));
         }
         starting_points
             .iter()

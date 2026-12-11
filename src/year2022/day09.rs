@@ -7,7 +7,7 @@
 use crate::aoc_util::{
     error::{AocError, OptionExt},
     hash::FastHashSet,
-    point::*,
+    point::Point,
 };
 use std::str::FromStr;
 
@@ -23,10 +23,10 @@ impl Point {
     #[inline]
     fn parse_dir(input: &str) -> Result<Self, AocError> {
         match input {
-            "R" => Ok(RIGHT),
-            "L" => Ok(LEFT),
-            "U" => Ok(UP),
-            "D" => Ok(DOWN),
+            "R" => Ok(Point::RIGHT),
+            "L" => Ok(Point::LEFT),
+            "U" => Ok(Point::UP),
+            "D" => Ok(Point::DOWN),
             _ => Err(AocError::Invalid(format!("invalid direction: {input}"))),
         }
     }
@@ -62,9 +62,9 @@ impl InputData {
     /// used. `nbr_knots` must be > 0.
     fn get_nbr_tail_positions(&self, nbr_knots: usize) -> usize {
         debug_assert!(nbr_knots > 0);
-        let mut knotpos = vec![ORIGIN; nbr_knots];
+        let mut knotpos = vec![Point::ORIGIN; nbr_knots];
         let mut tail_seen = FastHashSet::default();
-        tail_seen.insert(ORIGIN);
+        tail_seen.insert(Point::ORIGIN);
         for &(dir, steps) in &self.motions {
             for _ in 0..steps {
                 knotpos[0] += dir;

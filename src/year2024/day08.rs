@@ -9,7 +9,7 @@ use crate::aoc_util::{
     error::AocError,
     grid::Grid,
     hash::{FastHashMap, FastHashSet},
-    point::*,
+    point::Point,
 };
 use std::str::FromStr;
 

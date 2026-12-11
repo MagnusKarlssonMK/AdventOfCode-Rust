@@ -13,7 +13,7 @@ use crate::aoc_util::{
     error::AocError,
     grid::Grid,
     hash::{FastHashMap, FastHashSet},
-    point::*,
+    point::Point,
 };
 use std::str::FromStr;
 
@@ -70,7 +70,7 @@ impl FromStr for InputData {
             .iter()
             .find(|(_, v)| v.len() == 2)
             .ok_or_else(|| AocError::Invalid("found no corner".to_string()))?;
-        light_grid.set_point(&ORIGIN, *start_value);
+        light_grid.set_point(&Point::ORIGIN, *start_value);
         let mut seen = FastHashSet::default();
         seen.insert(*start_value);
         // Fill the first row
@@ -92,7 +92,7 @@ impl FromStr for InputData {
         // Fill the rest of the elements
         for y in 1..side_len {
             for p in (0..side_len).map(|x| Point::new(x as i32, y as i32)) {
-                let up_neighbor = p + UP;
+                let up_neighbor = p + Point::UP;
                 let up_val = light_grid
                     .get_ref(&up_neighbor)
                     .expect("up neighbor must exist");

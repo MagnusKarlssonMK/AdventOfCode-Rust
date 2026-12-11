@@ -16,7 +16,7 @@
 use crate::aoc_util::{
     error::*,
     hash::{FastHashMap, FastHashSet},
-    point::*,
+    point::Point,
 };
 use std::{collections::VecDeque, str::FromStr};
 
@@ -120,7 +120,7 @@ impl InputData {
             if next_node == node_g_left {
                 return Ok(steps + 1 + 5 * ((self.x_max as usize).saturating_sub(1)));
             }
-            for n in NEIGHBORS_STRAIGHT.iter().map(|d| next_node + *d) {
+            for n in Point::NEIGHBORS_STRAIGHT.iter().map(|d| next_node + *d) {
                 if let Some(v) = adj.get(&n)
                     && !seen.contains(&n)
                     && v.used <= self.zero.1

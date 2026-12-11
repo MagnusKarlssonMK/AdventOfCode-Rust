@@ -1,5 +1,5 @@
 //! # 2015 day 3 - Perfectly Spherical Houses in a Vacuum
-use crate::aoc_util::{error::AocError, hash::FastHashSet, point::*};
+use crate::aoc_util::{error::AocError, hash::FastHashSet, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -22,10 +22,10 @@ impl FromStr for InputData {
             steps: s
                 .chars()
                 .map(|c| match c {
-                    '>' => Ok(RIGHT),
-                    '<' => Ok(LEFT),
-                    '^' => Ok(UP),
-                    'v' => Ok(DOWN),
+                    '>' => Ok(Point::RIGHT),
+                    '<' => Ok(Point::LEFT),
+                    '^' => Ok(Point::UP),
+                    'v' => Ok(Point::DOWN),
                     _ => Err(AocError::Invalid(c.to_string())),
                 })
                 .collect::<Result<Vec<_>, _>>()?,
@@ -35,7 +35,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve_part1(&self) -> usize {
-        let mut santa = ORIGIN;
+        let mut santa = Point::ORIGIN;
         let mut visited = FastHashSet::default();
         visited.insert(santa);
         for step in &self.steps {
@@ -46,8 +46,8 @@ impl InputData {
     }
 
     fn solve_part2(&self) -> usize {
-        let mut santa = ORIGIN;
-        let mut robosanta = ORIGIN;
+        let mut santa = Point::ORIGIN;
+        let mut robosanta = Point::ORIGIN;
         let mut visited = FastHashSet::default();
         visited.insert(santa);
         for (count, step) in self.steps.iter().enumerate() {

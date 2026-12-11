@@ -4,7 +4,7 @@
 //! the starting state, keep taking steps until the area would increase from taking another step.
 //! The answer for part 1 is then given by rendering the image from the current positions of the
 //! lights, and for part 2 the number of steps taken to get there.
-use crate::aoc_util::{error::*, grid::Grid, point::*};
+use crate::aoc_util::{error::*, grid::Grid, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {

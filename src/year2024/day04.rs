@@ -10,7 +10,7 @@
 //! This time, scan for nodes containing an 'A' instead, form words from the
 //! combination with the diagonal nodes to form the X, and see if the generated
 //! word is either MAS or SAM.
-use crate::aoc_util::{error::AocError, grid::*, point::*};
+use crate::aoc_util::{error::AocError, grid::Grid, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -58,7 +58,7 @@ impl InputData {
     fn solve_part1(&self) -> usize {
         let mut total = 0;
         for (current, _) in self.grid.enumerate_points_where(|c| *c == 'X') {
-            for dir in NEIGHBORS_ALL {
+            for dir in Point::NEIGHBORS_ALL {
                 if self.word_matches(current + dir, dir, &['M', 'A', 'S']) {
                     total += 1;
                 }

@@ -15,7 +15,7 @@ use crate::aoc_util::{
     error::{AocError, OptionExt},
     grid::Grid,
     hash::{FastHashMap, FastHashSet},
-    point::*,
+    point::Point,
 };
 use std::str::FromStr;
 
@@ -47,7 +47,7 @@ impl InputData {
         // Simulate part 1 and record the base path
         let mut base_path: Vec<_> = Vec::new();
         let mut guard = self.guard_start_pos;
-        let mut guard_dir = UP;
+        let mut guard_dir = Point::UP;
         while self.grid.get_element(&guard).is_some() {
             base_path.push((guard, guard_dir));
             let next_point = guard + guard_dir;
@@ -67,7 +67,7 @@ impl InputData {
             .map(|_| FastHashMap::default())
             .collect();
 
-        for d in NEIGHBORS_STRAIGHT {
+        for d in Point::NEIGHBORS_STRAIGHT {
             for (i, c) in self.grid.elements.iter().enumerate() {
                 if *c == '#' {
                     continue;

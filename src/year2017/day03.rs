@@ -2,7 +2,7 @@
 use crate::aoc_util::{
     error::AocError,
     hash::{FastHashMap, FastHashSet},
-    point,
+    point::Point,
 };
 use std::str::FromStr;
 
@@ -29,8 +29,8 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve_part1(&self) -> usize {
-        let mut head = point::ORIGIN;
-        let mut direction = point::DOWN;
+        let mut head = Point::ORIGIN;
+        let mut direction = Point::DOWN;
         let mut value = 1;
         let mut visited = FastHashSet::default();
         visited.insert(head);
@@ -46,12 +46,12 @@ impl InputData {
             visited.insert(head);
             value += 1;
         }
-        head.manhattan(&point::ORIGIN)
+        head.manhattan(&Point::ORIGIN)
     }
 
     fn solve_part2(&self) -> usize {
-        let mut head = point::ORIGIN;
-        let mut direction = point::DOWN;
+        let mut head = Point::ORIGIN;
+        let mut direction = Point::DOWN;
         let mut value: usize = 1;
         let mut visited = FastHashMap::default();
         visited.insert(head, value);
@@ -64,7 +64,7 @@ impl InputData {
                 direction = left_direction;
                 head = left_point;
             }
-            value = point::NEIGHBORS_ALL
+            value = Point::NEIGHBORS_ALL
                 .iter()
                 .filter_map(|d| visited.get(&(head + *d)))
                 .sum();

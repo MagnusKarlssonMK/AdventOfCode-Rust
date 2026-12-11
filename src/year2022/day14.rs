@@ -11,7 +11,7 @@
 //! sand would first fall off the map (reaching the maximum y value, beyond which we know there are
 //! no other rocks), and then proceed to lock it in place, treating it as having hit a blocking
 //! rock.
-use crate::aoc_util::{error::AocError, hash::FastHashSet, point::*};
+use crate::aoc_util::{error::AocError, hash::FastHashSet, point::Point};
 use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -97,15 +97,16 @@ impl InputData {
                 p1 = Some(count);
             }
             let limit = max_y.saturating_add(1);
-            if current.y < limit && !rocks.contains(&(current + DOWN)) {
+            if current.y < limit && !rocks.contains(&(current + Point::DOWN)) {
                 trail.push_back(current);
-                current += DOWN;
-            } else if current.y < limit && !rocks.contains(&(current + DOWN + LEFT)) {
+                current += Point::DOWN;
+            } else if current.y < limit && !rocks.contains(&(current + Point::DOWN + Point::LEFT)) {
                 trail.push_back(current);
-                current += DOWN + LEFT;
-            } else if current.y < limit && !rocks.contains(&(current + DOWN + RIGHT)) {
+                current += Point::DOWN + Point::LEFT;
+            } else if current.y < limit && !rocks.contains(&(current + Point::DOWN + Point::RIGHT))
+            {
                 trail.push_back(current);
-                current += DOWN + RIGHT;
+                current += Point::DOWN + Point::RIGHT;
             } else {
                 count += 1;
                 rocks.insert(current);

@@ -14,7 +14,7 @@
 use crate::aoc_util::{
     error::{AocError, OptionExt},
     grid::*,
-    point::*,
+    point::Point,
 };
 use std::str::FromStr;
 

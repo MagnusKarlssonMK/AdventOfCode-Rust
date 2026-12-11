@@ -6,7 +6,7 @@
 //! never need to be materialised. Each final length is multiplied by the code's numeric value.
 use crate::aoc_util::error::{AocError, OptionExt};
 use crate::aoc_util::hash::FastHashMap;
-use crate::aoc_util::point::*;
+use crate::aoc_util::point::Point;
 use std::cmp::Ordering;
 use std::str::FromStr;
 

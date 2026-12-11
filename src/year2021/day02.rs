@@ -11,7 +11,7 @@
 //! case an input would cause it to.
 use crate::aoc_util::{
     error::{AocError, OptionExt},
-    point::*,
+    point::Point,
 };
 use std::str::FromStr;
 
@@ -84,7 +84,7 @@ impl FromStr for InputData {
 
 impl InputData {
     fn solve_part1(&self) -> i64 {
-        let mut position = ORIGIN;
+        let mut position = Point::ORIGIN;
         self.commands
             .iter()
             .for_each(|cmd| position += cmd.get_move());
@@ -92,7 +92,7 @@ impl InputData {
     }
 
     fn solve_part2(&self) -> i64 {
-        let mut position = ORIGIN;
+        let mut position = Point::ORIGIN;
         let mut aim = 0;
         self.commands.iter().for_each(|cmd| {
             match cmd.get_aimed_move(aim) {

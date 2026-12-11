@@ -2,11 +2,7 @@
 //!
 //! Traverses the map with A* algorithm, using the manhattan distance to the target
 //! as heuristic.
-use crate::aoc_util::{
-    error::AocError,
-    grid::Grid,
-    point::{NEIGHBORS_STRAIGHT, Point},
-};
+use crate::aoc_util::{error::AocError, grid::Grid, point::Point};
 use std::{collections::BinaryHeap, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -91,7 +87,8 @@ impl InputData {
         let mut queue = BinaryHeap::new();
         // Flat visited set indexed by (cell, direction, steps) rather than hashing a struct.
         let stride = maxsteps as usize + 1;
-        let mut seen = vec![false; self.grid.elements.len() * NEIGHBORS_STRAIGHT.len() * stride];
+        let mut seen =
+            vec![false; self.grid.elements.len() * Point::NEIGHBORS_STRAIGHT.len() * stride];
         // Starting direction can be both Right and Down
         for dir in 0..2 {
             queue.push(State {
@@ -110,7 +107,7 @@ impl InputData {
                 return state.heat;
             }
             let cell = self.grid.get_index(&state.pos.point);
-            let idx = (cell * NEIGHBORS_STRAIGHT.len() + state.pos.dir as usize) * stride
+            let idx = (cell * Point::NEIGHBORS_STRAIGHT.len() + state.pos.dir as usize) * stride
                 + state.pos.steps as usize;
             if seen[idx] {
                 continue;
@@ -120,24 +117,24 @@ impl InputData {
             let dir = state.pos.dir;
             let point = state.pos.point;
             if state.pos.steps >= minsteps {
-                let left = (dir + 3) % NEIGHBORS_STRAIGHT.len() as u8;
+                let left = (dir + 3) % Point::NEIGHBORS_STRAIGHT.len() as u8;
                 self.push_successor(
                     &mut queue,
                     &target,
                     state.heat,
                     Position {
-                        point: point + NEIGHBORS_STRAIGHT[left as usize],
+                        point: point + Point::NEIGHBORS_STRAIGHT[left as usize],
                         dir: left,
                         steps: 1,
                     },
                 );
-                let right = (dir + 1) % NEIGHBORS_STRAIGHT.len() as u8;
+                let right = (dir + 1) % Point::NEIGHBORS_STRAIGHT.len() as u8;
                 self.push_successor(
                     &mut queue,
                     &target,
                     state.heat,
                     Position {
-                        point: point + NEIGHBORS_STRAIGHT[right as usize],
+                        point: point + Point::NEIGHBORS_STRAIGHT[right as usize],
                         dir: right,
                         steps: 1,
                     },
@@ -149,7 +146,7 @@ impl InputData {
                     &target,
                     state.heat,
                     Position {
-                        point: point + NEIGHBORS_STRAIGHT[dir as usize],
+                        point: point + Point::NEIGHBORS_STRAIGHT[dir as usize],
                         dir,
                         steps: state.pos.steps + 1,
                     },

@@ -13,7 +13,7 @@
 use crate::aoc_util::{
     error::AocError,
     hash::{FastHashMap, FastHashSet},
-    point::*,
+    point::Point,
 };
 use std::str::FromStr;
 

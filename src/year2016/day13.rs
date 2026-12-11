@@ -5,7 +5,7 @@
 //! Returns AocError::NoSolution if the part 1 target can't be reached in a finite grid. Has no
 //! guard for a theoretical case where the part 1 target is enclosed and unreachable in an
 //! otherwise infinite grid.
-use crate::aoc_util::{error::*, hash::FastHashSet, point::*};
+use crate::aoc_util::{error::*, hash::FastHashSet, point::Point};
 use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -64,7 +64,7 @@ impl InputData {
             if p1.is_some() && steps > PART_2_STEP_LIMIT {
                 break;
             }
-            for p in NEIGHBORS_STRAIGHT
+            for p in Point::NEIGHBORS_STRAIGHT
                 .iter()
                 .map(|n| current_point + *n)
                 .filter(|p| self.is_open_space(p))

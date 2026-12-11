@@ -19,7 +19,7 @@
 //! * When a point is identified to be cleared, update that point in the map and push all its
 //!   neighbors containing paper to the back of the queue to be re-evaluated.
 //! * Once the queue is empty, count the number of nodes in the map that still contain paper.
-use crate::aoc_util::{error::AocError, grid::Grid, point::*};
+use crate::aoc_util::{error::AocError, grid::Grid, point::Point};
 use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -63,7 +63,7 @@ impl InputData {
         let mut queue = VecDeque::from(paper);
         while let Some(p) = queue.pop_front() {
             let mut paper_neighbors = 0;
-            for neighbor in NEIGHBORS_ALL.iter().map(|n| *n + p) {
+            for neighbor in Point::NEIGHBORS_ALL.iter().map(|n| *n + p) {
                 if let Some(&c) = self.paper_map.get_ref(&neighbor)
                     && c == PAPER
                 {
@@ -91,9 +91,9 @@ impl InputData {
                 // The point has already been cleared after this entry got added to the queue
                 continue;
             }
-            let mut paper_neighbors = [ORIGIN; 8];
+            let mut paper_neighbors = [Point::ORIGIN; 8];
             let mut neighbor_count = 0;
-            for neighbor in NEIGHBORS_ALL.iter().map(|n| *n + p) {
+            for neighbor in Point::NEIGHBORS_ALL.iter().map(|n| *n + p) {
                 if let Some(&c) = paper_map.get_ref(&neighbor)
                     && c == PAPER
                 {

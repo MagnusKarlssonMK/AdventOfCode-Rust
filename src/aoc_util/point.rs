@@ -3,28 +3,11 @@
 //! Provides a struct and some useful functions for managing a 2D point in x-y plane.
 //!
 //! Similar functionality is provided for a 3D point in x-y-z plane.
+use crate::aoc_util::error::AocError;
 use std::fmt;
 use std::hash::{Hash, Hasher};
 use std::ops::{Add, AddAssign, Mul, Sub, SubAssign};
 use std::str::FromStr;
-
-use crate::aoc_util::error::AocError;
-
-pub const LEFT: Point = Point::new(-1, 0);
-pub const RIGHT: Point = Point::new(1, 0);
-pub const UP: Point = Point::new(0, -1);
-pub const DOWN: Point = Point::new(0, 1);
-pub const ORIGIN: Point = Point::new(0, 0);
-pub const DIAG_R_D: Point = Point::new(1, 1);
-pub const DIAG_L_D: Point = Point::new(-1, 1);
-pub const DIAG_L_U: Point = Point::new(-1, -1);
-pub const DIAG_R_U: Point = Point::new(1, -1);
-
-pub const NEIGHBORS_STRAIGHT: [Point; 4] = [RIGHT, DOWN, LEFT, UP];
-
-pub const NEIGHBORS_ALL: [Point; 8] = [
-    RIGHT, DIAG_R_D, DOWN, DIAG_L_D, LEFT, DIAG_L_U, UP, DIAG_R_U,
-];
 
 /// Struct for representing a point in 2D space
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
@@ -34,6 +17,40 @@ pub struct Point {
 }
 
 impl Point {
+    /// One step in the negative x direction.
+    pub const LEFT: Point = Point::new(-1, 0);
+    /// One step in the positive x direction.
+    pub const RIGHT: Point = Point::new(1, 0);
+    /// One step in the negative y direction.
+    pub const UP: Point = Point::new(0, -1);
+    /// One step in the positive y direction.
+    pub const DOWN: Point = Point::new(0, 1);
+    /// The zero point, `(0, 0)`.
+    pub const ORIGIN: Point = Point::new(0, 0);
+    /// One step diagonally right and down, `(1, 1)`.
+    pub const DIAG_R_D: Point = Point::new(1, 1);
+    /// One step diagonally left and down, `(-1, 1)`.
+    pub const DIAG_L_D: Point = Point::new(-1, 1);
+    /// One step diagonally left and up, `(-1, -1)`.
+    pub const DIAG_L_U: Point = Point::new(-1, -1);
+    /// One step diagonally right and up, `(1, -1)`.
+    pub const DIAG_R_U: Point = Point::new(1, -1);
+
+    /// The four orthogonal neighbours, ordered clockwise starting at [`RIGHT`](Self::RIGHT).
+    pub const NEIGHBORS_STRAIGHT: [Point; 4] = [Self::RIGHT, Self::DOWN, Self::LEFT, Self::UP];
+
+    /// All eight neighbours, ordered clockwise starting at [`RIGHT`](Self::RIGHT).
+    pub const NEIGHBORS_ALL: [Point; 8] = [
+        Self::RIGHT,
+        Self::DIAG_R_D,
+        Self::DOWN,
+        Self::DIAG_L_D,
+        Self::LEFT,
+        Self::DIAG_L_U,
+        Self::UP,
+        Self::DIAG_R_U,
+    ];
+
     /// Creates a new point.
     #[inline]
     pub const fn new(x: i32, y: i32) -> Self {

@@ -12,7 +12,7 @@
 //! The union of positions visited across all such paths is the set of good seats.
 use crate::aoc_util::error::{AocError, OptionExt};
 use crate::aoc_util::hash::FastHashSet;
-use crate::aoc_util::{grid::*, point::*};
+use crate::aoc_util::{grid::Grid, point::Point};
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, VecDeque};
 use std::str::FromStr;
@@ -26,10 +26,10 @@ pub fn solve(input: &str) -> Result<(String, String), AocError> {
 impl Point {
     fn dir_to_idx(&self) -> usize {
         match *self {
-            RIGHT => 0,
-            DOWN => 1,
-            LEFT => 2,
-            UP => 3,
+            Point::RIGHT => 0,
+            Point::DOWN => 1,
+            Point::LEFT => 2,
+            Point::UP => 3,
             _ => unreachable!(),
         }
     }
@@ -79,11 +79,11 @@ impl InputData {
 
         let mut fastest = usize::MAX;
 
-        dist[self.maze.get_index(&self.start)][RIGHT.dir_to_idx()] = 0;
+        dist[self.maze.get_index(&self.start)][Point::RIGHT.dir_to_idx()] = 0;
         queue.push(State {
             cost: 0,
             position: self.start,
-            direction: RIGHT,
+            direction: Point::RIGHT,
         });
 
         while let Some(State {
@@ -122,7 +122,7 @@ impl InputData {
 
         let mut best_seats: FastHashSet<Point> = FastHashSet::default();
         let mut queue = VecDeque::new();
-        for d in NEIGHBORS_STRAIGHT.iter() {
+        for d in Point::NEIGHBORS_STRAIGHT.iter() {
             if dist[self.maze.get_index(&self.exit)][d.dir_to_idx()] == fastest {
                 queue.push_back((self.exit, *d, fastest));
             }

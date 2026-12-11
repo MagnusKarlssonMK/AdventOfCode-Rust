@@ -6,7 +6,7 @@
 //! answer to part 2 is given by the number of times the number 9 is found, and the answer to
 //! part 1 by throwing all the points found for each trailhead into a hashset and then calculating
 //! its length.
-use crate::aoc_util::{error::*, grid::*, hash::FastHashSet, point::*};
+use crate::aoc_util::{error::*, grid::Grid, hash::FastHashSet, point::Point};
 use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -48,7 +48,7 @@ impl InputData {
                     peaks.insert(current);
                     totalrating += 1;
                 } else {
-                    for neighbor in NEIGHBORS_STRAIGHT.map(|dir| dir + current) {
+                    for neighbor in Point::NEIGHBORS_STRAIGHT.map(|dir| dir + current) {
                         if let Some(&neighbor_val) = self.map.get_ref(&neighbor)
                             && neighbor_val == value + 1
                         {

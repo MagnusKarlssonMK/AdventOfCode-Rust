@@ -13,7 +13,7 @@
 //!
 //! Note that the system is under-determined, as there are a few decoys in the input that can't be
 //! located, but those can safely be ignored.
-use crate::aoc_util::{error::AocError, frac::*, hash::FastHashMap, point::*};
+use crate::aoc_util::{error::AocError, frac::*, hash::FastHashMap, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {

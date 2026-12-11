@@ -10,7 +10,7 @@
 //! check that rejects any edge which would close a loop before all tiles are included. Any
 //! ambiguity left after that is settled by a simple backtracking search, yielding the single
 //! closed loop through every non-obstructed tile.
-use crate::aoc_util::{error::AocError, grid::Grid, point::*};
+use crate::aoc_util::{error::AocError, grid::Grid, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -63,28 +63,28 @@ impl ConnState {
             Self::Unknown
         } else {
             match *dir {
-                RIGHT => {
+                Point::RIGHT => {
                     if n & CONN_LEFT > 0 {
                         Self::Connects
                     } else {
                         Self::Blocked
                     }
                 }
-                DOWN => {
+                Point::DOWN => {
                     if n & CONN_UP > 0 {
                         Self::Connects
                     } else {
                         Self::Blocked
                     }
                 }
-                LEFT => {
+                Point::LEFT => {
                     if n & CONN_RIGHT > 0 {
                         Self::Connects
                     } else {
                         Self::Blocked
                     }
                 }
-                UP => {
+                Point::UP => {
                     if n & CONN_DOWN > 0 {
                         Self::Connects
                     } else {
@@ -129,7 +129,7 @@ impl Grid<u8> {
                 let p = self.get_point(i);
                 let mut blocked = 0u8;
                 let mut connected = 0u8;
-                for (j, d) in NEIGHBORS_STRAIGHT.iter().enumerate() {
+                for (j, d) in Point::NEIGHBORS_STRAIGHT.iter().enumerate() {
                     if let Some(ns) = self.get_ref(&(p + *d)) {
                         match ConnState::get(d, ns) {
                             ConnState::Blocked => blocked += 1 << j,

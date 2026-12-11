@@ -2,7 +2,7 @@
 //!
 //! Pretty much a standard Conway's Game of Life, with the small twist in part 2 with the corners
 //! being stuck in the `on` state.
-use crate::aoc_util::{error::AocError, grid::Grid, point::*};
+use crate::aoc_util::{error::AocError, grid::Grid, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -54,7 +54,7 @@ impl InputData {
         let mut buffer = lights.clone();
         for _ in 0..steps {
             for (p, v) in lights.enumerate_points() {
-                let neighbors = NEIGHBORS_ALL
+                let neighbors = Point::NEIGHBORS_ALL
                     .iter()
                     .map(|d| *d + p)
                     .filter(|n| lights.get_ref(n) == Some(&true))

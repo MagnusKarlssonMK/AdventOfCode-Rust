@@ -11,7 +11,7 @@ use crate::aoc_util::{
     error::*,
     grid::Grid,
     hash::{FastHashMap, FastHashSet},
-    point::*,
+    point::Point,
 };
 use std::{collections::VecDeque, str::FromStr};
 
@@ -77,7 +77,7 @@ impl FromStr for InputData {
                     break;
                 }
 
-                for n in NEIGHBORS_STRAIGHT.iter().map(|d| *d + point) {
+                for n in Point::NEIGHBORS_STRAIGHT.iter().map(|d| *d + point) {
                     if let Some(v) = grid.get_element(&n)
                         && v != '#'
                         && !seen.contains(&n)

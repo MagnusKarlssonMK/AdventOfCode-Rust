@@ -16,9 +16,9 @@
 //! can get away with such a simplistic approach.
 use crate::aoc_util::{
     error::{AocError, OptionExt},
-    grid::*,
+    grid::Grid,
     hash::FastHashSet,
-    point::*,
+    point::Point,
 };
 use std::{collections::VecDeque, str::FromStr};
 
@@ -106,12 +106,12 @@ impl Grid<char> {
         match self.get_element(&nextpos) {
             Some('#') | None => false,
             Some('[') => {
-                let rightpos = nextpos + RIGHT;
+                let rightpos = nextpos + Point::RIGHT;
                 self.check_double(&nextpos, dir, checked)
                     && (checked.contains(&rightpos) || self.check_double(&rightpos, dir, checked))
             }
             Some(']') => {
-                let leftpos = nextpos + LEFT;
+                let leftpos = nextpos + Point::LEFT;
                 self.check_double(&nextpos, dir, checked)
                     && (checked.contains(&leftpos) || self.check_double(&leftpos, dir, checked))
             }
@@ -124,10 +124,10 @@ impl Point {
     #[inline]
     fn from_dir(input: char) -> Result<Self, AocError> {
         match input {
-            '>' => Ok(RIGHT),
-            '^' => Ok(UP),
-            'v' => Ok(DOWN),
-            '<' => Ok(LEFT),
+            '>' => Ok(Point::RIGHT),
+            '^' => Ok(Point::UP),
+            'v' => Ok(Point::DOWN),
+            '<' => Ok(Point::LEFT),
             _ => Err(AocError::Invalid(format!("invalid direction: {input}"))),
         }
     }

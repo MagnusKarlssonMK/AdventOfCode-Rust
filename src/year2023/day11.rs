@@ -6,7 +6,7 @@
 //! galaxies, the galaxies are moved to the coordinates they would have if the empty rows and
 //! columns had already been widened, and the answer is then the sum of the manhattan distances
 //! between all pairs.
-use crate::aoc_util::{error::AocError, grid::Grid, point::*};
+use crate::aoc_util::{error::AocError, grid::Grid, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {

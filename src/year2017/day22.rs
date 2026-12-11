@@ -15,7 +15,7 @@ use crate::aoc_util::{
     error::*,
     grid::Grid,
     hash::{FastHashMap, FastHashSet},
-    point::*,
+    point::Point,
 };
 use std::str::FromStr;
 
@@ -59,7 +59,7 @@ impl InputData {
     fn solve_part1(&self, bursts: usize) -> usize {
         let mut infected: FastHashSet<_> = self.infected.iter().copied().collect();
         let mut p = self.start;
-        let mut d = UP;
+        let mut d = Point::UP;
         let mut count = 0;
         for _ in 0..bursts {
             if infected.contains(&p) {
@@ -82,7 +82,7 @@ impl InputData {
             .map(|p| (*p, NodeState::Infected))
             .collect();
         let mut p = self.start;
-        let mut d = UP;
+        let mut d = Point::UP;
         let mut count = 0;
         for _ in 0..bursts {
             match infected.get(&p) {

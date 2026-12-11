@@ -5,7 +5,7 @@
 //! basin is an area of cells below 9 and so is always bounded by 9:s. Nothing stops two low points
 //! from sharing a basin, so the flood fill records the cells it claims and a low point already
 //! inside a claimed basin is skipped, rather than being counted again.
-use crate::aoc_util::{error::AocError, grid::Grid, point::*};
+use crate::aoc_util::{error::AocError, grid::Grid, point::Point};
 use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -32,7 +32,7 @@ impl FromStr for InputData {
         let low_points = grid
             .enumerate_points()
             .filter(|&(p, v)| {
-                NEIGHBORS_STRAIGHT
+                Point::NEIGHBORS_STRAIGHT
                     .map(|d| p + d)
                     .iter()
                     .all(|n| grid.get_ref(n).is_none_or(|nv| nv > v))
@@ -50,7 +50,7 @@ impl InputData {
         let mut size = 0;
         while let Some(p) = queue.pop_front() {
             size += 1;
-            for n in NEIGHBORS_STRAIGHT.map(|d| d + p) {
+            for n in Point::NEIGHBORS_STRAIGHT.map(|d| d + p) {
                 if let Some(nv) = self.grid.get_ref(&n)
                     && nv < &9
                     && claimed.get_ref(&n).is_some_and(|&c| !c)

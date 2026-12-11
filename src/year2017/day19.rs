@@ -2,7 +2,7 @@
 use crate::aoc_util::{
     error::{AocError, OptionExt},
     grid::*,
-    point::*,
+    point::Point,
 };
 use std::str::FromStr;
 
@@ -30,7 +30,7 @@ impl FromStr for InputData {
 impl InputData {
     fn solve(&self) -> Result<(String, usize), AocError> {
         let mut current = self.grid.find(&'|').ctx("start")?;
-        let mut direction = DOWN;
+        let mut direction = Point::DOWN;
         let mut p1 = Vec::new();
         let mut p2 = 0;
         loop {

@@ -9,7 +9,7 @@
 //! ## Part 2
 //!
 //! Run the simulation until all robots are in unique positions with no overlap.
-use crate::aoc_util::{error::AocError, hash::FastHashSet, point::*};
+use crate::aoc_util::{error::AocError, hash::FastHashSet, point::Point};
 use std::str::FromStr;
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {

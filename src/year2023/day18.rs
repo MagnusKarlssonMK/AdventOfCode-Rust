@@ -6,7 +6,7 @@
 //! add half the dig length rather than subtract it in the final calculation.
 use crate::aoc_util::{
     error::{AocError, OptionExt},
-    point::*,
+    point::Point,
 };
 use std::str::FromStr;
 
@@ -28,10 +28,10 @@ impl FromStr for Instruction {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let mut parts = s.split_whitespace();
         let p1_direction = match parts.next().ctx("missing direction")? {
-            "L" => LEFT,
-            "R" => RIGHT,
-            "U" => UP,
-            "D" => DOWN,
+            "L" => Point::LEFT,
+            "R" => Point::RIGHT,
+            "U" => Point::UP,
+            "D" => Point::DOWN,
             _ => {
                 return Err(AocError::Invalid(format!("invalid direction: {s}")));
             }
@@ -47,10 +47,10 @@ impl FromStr for Instruction {
             return Err(AocError::Invalid(format!("invalid color: {s}")));
         }
         let p2_direction = match color.bytes().last() {
-            Some(b'0') => RIGHT,
-            Some(b'1') => DOWN,
-            Some(b'2') => LEFT,
-            Some(b'3') => UP,
+            Some(b'0') => Point::RIGHT,
+            Some(b'1') => Point::DOWN,
+            Some(b'2') => Point::LEFT,
+            Some(b'3') => Point::UP,
             _ => {
                 return Err(AocError::Invalid(format!("invalid color: {s}")));
             }
@@ -84,7 +84,7 @@ impl InputData {
     fn area_points(&self, swapped: bool) -> usize {
         let mut dig_len = 0;
         let mut shoelace_area = 0;
-        let mut current_point = ORIGIN;
+        let mut current_point = Point::ORIGIN;
         for instr in &self.plan {
             let next_point = if !swapped {
                 current_point + instr.p1_step
@@ -95,10 +95,10 @@ impl InputData {
             shoelace_area += next_point.cross(&current_point);
             current_point = next_point
         }
-        if current_point != ORIGIN {
+        if current_point != Point::ORIGIN {
             // Closing the loop just in case.
             // Real input guarantees that we end up where we started.
-            dig_len += current_point.manhattan(&ORIGIN);
+            dig_len += current_point.manhattan(&Point::ORIGIN);
         }
 
         let areasum = (shoelace_area.unsigned_abs() / 2) as usize;

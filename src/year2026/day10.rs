@@ -9,7 +9,7 @@
 //! This is then used to trivially get the answer for part 1. For part 2, it can be used for an A*
 //! search with the current position of each robot as state, and the heuristic is the largest of
 //! the minimum distances to target for all robots.
-use crate::aoc_util::{error::AocError, grid::Grid, hash::*, point::*};
+use crate::aoc_util::{error::AocError, grid::Grid, hash::*, point::Point};
 use std::{collections::VecDeque, str::FromStr};
 
 pub fn solve(input: &str) -> Result<(String, String), AocError> {
@@ -21,7 +21,7 @@ pub fn solve(input: &str) -> Result<(String, String), AocError> {
 }
 
 const MAX_ROBOTS: usize = 16;
-const DIRS: [Point; 4] = [RIGHT, DOWN, LEFT, UP];
+const DIRS: [Point; 4] = [Point::RIGHT, Point::DOWN, Point::LEFT, Point::UP];
 
 #[derive(Clone)]
 struct Robot {
