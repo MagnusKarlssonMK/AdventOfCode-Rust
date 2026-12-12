@@ -62,7 +62,7 @@ impl InputData {
                     j -= seed_size;
                     let n = (1 + 8 * j).isqrt().div_ceil(2);
                     let total = n * (n - 1) / 2;
-                    j = 2 * (n - 1) - j + total;
+                    j = 2 * (n - 1) + total - j;
                 }
                 self.seed[j as usize]
             })
