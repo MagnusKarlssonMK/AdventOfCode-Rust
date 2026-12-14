@@ -19,21 +19,28 @@ pub fn solve(input: &str) -> Result<(String, String), AocError> {
     Ok((p1.to_string(), p2.to_string()))
 }
 
-const CONN_MASK: u8 = 0b1111;
+const EDGE_MASK: u8 = 0b1111;
 
-const CONN_RIGHT: u8 = 0b0001;
-const CONN_DOWN: u8 = 0b0010;
-const CONN_LEFT: u8 = 0b0100;
-const CONN_UP: u8 = 0b1000;
+const EDGE_RIGHT: u8 = 0b0001;
+const EDGE_DOWN: u8 = 0b0010;
+const EDGE_LEFT: u8 = 0b0100;
+const EDGE_UP: u8 = 0b1000;
 
 const SHAPE_OBSTRUCTED: u8 = 0b0000;
 const SHAPE_DAMAGED: u8 = 0b1111;
-const SHAPE_UP_DOWN: u8 = CONN_UP | CONN_DOWN;
-const SHAPE_LEFT_RIGHT: u8 = CONN_LEFT | CONN_RIGHT;
-const SHAPE_RIGHT_DOWN: u8 = CONN_RIGHT | CONN_DOWN;
-const SHAPE_LEFT_DOWN: u8 = CONN_LEFT | CONN_DOWN;
-const SHAPE_UP_RIGHT: u8 = CONN_UP | CONN_RIGHT;
-const SHAPE_UP_LEFT: u8 = CONN_UP | CONN_LEFT;
+const SHAPE_UP_DOWN: u8 = EDGE_UP | EDGE_DOWN;
+const SHAPE_LEFT_RIGHT: u8 = EDGE_LEFT | EDGE_RIGHT;
+const SHAPE_RIGHT_DOWN: u8 = EDGE_RIGHT | EDGE_DOWN;
+const SHAPE_LEFT_DOWN: u8 = EDGE_LEFT | EDGE_DOWN;
+const SHAPE_UP_RIGHT: u8 = EDGE_UP | EDGE_RIGHT;
+const SHAPE_UP_LEFT: u8 = EDGE_UP | EDGE_LEFT;
+
+const EDGE_DIRECTIONS: [(u8, Point); 4] = [
+    (EDGE_RIGHT, Point::RIGHT),
+    (EDGE_DOWN, Point::DOWN),
+    (EDGE_LEFT, Point::LEFT),
+    (EDGE_UP, Point::UP),
+];
 
 fn print_time(shape: &u8, p: &Point) -> u64 {
     let position_factor = 1 + p.y as u64 + 1000 * p.x as u64;
@@ -51,48 +58,22 @@ fn print_time(shape: &u8, p: &Point) -> u64 {
 
 /// Whether a tile/edge connects in a direction, is blocked, or not yet known.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum ConnState {
+enum EdgeState {
     Blocked,
     Connects,
     Unknown,
 }
 
-impl ConnState {
-    fn get(dir: &Point, n: &u8) -> Self {
-        if *n == SHAPE_DAMAGED {
+impl EdgeState {
+    fn determine(edge: u8, shape: u8) -> Self {
+        if shape == SHAPE_DAMAGED {
             Self::Unknown
+        } else if shape & (edge << 2 | edge >> 2) > 0 {
+            // Note: rotate 2 steps to get the opposite direction. Shape is guaranteed to be empty
+            // above 4 first bits, so no need to 'and' the left shift with mask.
+            Self::Connects
         } else {
-            match *dir {
-                Point::RIGHT => {
-                    if n & CONN_LEFT > 0 {
-                        Self::Connects
-                    } else {
-                        Self::Blocked
-                    }
-                }
-                Point::DOWN => {
-                    if n & CONN_UP > 0 {
-                        Self::Connects
-                    } else {
-                        Self::Blocked
-                    }
-                }
-                Point::LEFT => {
-                    if n & CONN_RIGHT > 0 {
-                        Self::Connects
-                    } else {
-                        Self::Blocked
-                    }
-                }
-                Point::UP => {
-                    if n & CONN_DOWN > 0 {
-                        Self::Connects
-                    } else {
-                        Self::Blocked
-                    }
-                }
-                _ => Self::Blocked,
-            }
+            Self::Blocked
         }
     }
 }
@@ -103,11 +84,11 @@ fn determine_shape(blocked: u8, connected: u8) -> Option<u8> {
     if nbr_blocked > 2 {
         Some(SHAPE_OBSTRUCTED)
     } else if nbr_blocked == 2 {
-        Some(!blocked & CONN_MASK)
+        Some(!blocked & EDGE_MASK)
     } else if nbr_connected == 2 {
         Some(connected)
     } else {
-        let open = (!blocked & CONN_MASK) | connected;
+        let open = (!blocked & EDGE_MASK) | connected;
         if open.count_ones() == 2 {
             Some(open)
         } else {
@@ -129,15 +110,15 @@ impl Grid<u8> {
                 let p = self.get_point(i);
                 let mut blocked = 0u8;
                 let mut connected = 0u8;
-                for (j, d) in Point::NEIGHBORS_STRAIGHT.iter().enumerate() {
-                    if let Some(ns) = self.get_ref(&(p + *d)) {
-                        match ConnState::get(d, ns) {
-                            ConnState::Blocked => blocked += 1 << j,
-                            ConnState::Connects => connected += 1 << j,
-                            ConnState::Unknown => (),
+                for (e, d) in EDGE_DIRECTIONS {
+                    if let Some(ns) = self.get_ref(&(p + d)) {
+                        match EdgeState::determine(e, *ns) {
+                            EdgeState::Blocked => blocked += e,
+                            EdgeState::Connects => connected += e,
+                            EdgeState::Unknown => (),
                         }
                     } else {
-                        blocked += 1 << j;
+                        blocked += e;
                     }
                 }
                 if let Some(new_shape) = determine_shape(blocked, connected) {
@@ -188,29 +169,29 @@ impl LoopSolver {
         }
     }
 
-    fn initial_edges(&self) -> Vec<ConnState> {
+    fn initial_edges(&self) -> Vec<EdgeState> {
         // Edges that would leave the grid never exist and stay EDGE_NO.
-        let mut edges = vec![ConnState::Blocked; 2 * self.cells.len()];
+        let mut edges = vec![EdgeState::Blocked; 2 * self.cells.len()];
         for i in 0..self.cells.len() {
             for d in 0..4 {
                 let Some((e, j)) = self.edge(i, d) else {
                     continue;
                 };
                 let (a, b) = (self.cells[i], self.cells[j]);
-                edges[e] = ConnState::Unknown;
+                edges[e] = EdgeState::Unknown;
                 if a == SHAPE_OBSTRUCTED || b == SHAPE_OBSTRUCTED {
-                    edges[e] = ConnState::Blocked;
+                    edges[e] = EdgeState::Blocked;
                 } else if a != SHAPE_DAMAGED {
                     edges[e] = if a & (1 << d) != 0 {
-                        ConnState::Connects
+                        EdgeState::Connects
                     } else {
-                        ConnState::Blocked
+                        EdgeState::Blocked
                     };
                 } else if b != SHAPE_DAMAGED {
                     edges[e] = if b & (1 << ((d + 2) % 4)) != 0 {
-                        ConnState::Connects
+                        EdgeState::Connects
                     } else {
-                        ConnState::Blocked
+                        EdgeState::Blocked
                     };
                 }
             }
@@ -218,14 +199,14 @@ impl LoopSolver {
         edges
     }
 
-    fn shape(&self, edges: &[ConnState], i: usize) -> u8 {
+    fn shape(&self, edges: &[EdgeState], i: usize) -> u8 {
         if self.cells[i] == SHAPE_OBSTRUCTED {
             return SHAPE_OBSTRUCTED;
         }
         (0..4)
             .filter(|&d| {
                 self.edge(i, d)
-                    .is_some_and(|(e, _)| edges[e] == ConnState::Connects)
+                    .is_some_and(|(e, _)| edges[e] == EdgeState::Connects)
             })
             .fold(0, |acc, d| acc | (1 << d))
     }
@@ -238,7 +219,7 @@ impl LoopSolver {
         x
     }
 
-    fn propagate(&self, edges: &mut [ConnState]) -> bool {
+    fn propagate(&self, edges: &mut [EdgeState]) -> bool {
         loop {
             let mut changed = false;
             for i in 0..self.cells.len() {
@@ -249,9 +230,9 @@ impl LoopSolver {
                 for d in 0..4 {
                     if let Some((e, _)) = self.edge(i, d) {
                         match edges[e] {
-                            ConnState::Connects => yes += 1,
-                            ConnState::Unknown => unknown += 1,
-                            ConnState::Blocked => (),
+                            EdgeState::Connects => yes += 1,
+                            EdgeState::Unknown => unknown += 1,
+                            EdgeState::Blocked => (),
                         }
                     }
                 }
@@ -260,13 +241,13 @@ impl LoopSolver {
                 }
                 if unknown > 0 && (yes == 2 || yes + unknown == 2) {
                     let new_state = if yes == 2 {
-                        ConnState::Blocked
+                        EdgeState::Blocked
                     } else {
-                        ConnState::Connects
+                        EdgeState::Connects
                     };
                     for d in 0..4 {
                         if let Some((e, _)) = self.edge(i, d)
-                            && edges[e] == ConnState::Unknown
+                            && edges[e] == EdgeState::Unknown
                         {
                             edges[e] = new_state;
                         }
@@ -280,7 +261,7 @@ impl LoopSolver {
             for i in 0..self.cells.len() {
                 for d in 0..2 {
                     let e = 2 * i + d;
-                    if edges[e] != ConnState::Connects {
+                    if edges[e] != EdgeState::Connects {
                         continue;
                     }
                     let j = if d == 0 { i + 1 } else { i + self.w };
@@ -298,13 +279,13 @@ impl LoopSolver {
             for i in 0..self.cells.len() {
                 for d in 0..2 {
                     let e = 2 * i + d;
-                    if edges[e] != ConnState::Unknown {
+                    if edges[e] != EdgeState::Unknown {
                         continue;
                     }
                     let j = if d == 0 { i + 1 } else { i + self.w };
                     let (ra, rb) = (Self::find(&mut parent, i), Self::find(&mut parent, j));
                     if ra == rb && size[ra] != self.free {
-                        edges[e] = ConnState::Blocked;
+                        edges[e] = EdgeState::Blocked;
                         changed = true;
                     }
                 }
@@ -315,14 +296,14 @@ impl LoopSolver {
         }
     }
 
-    fn solve(&self, mut edges: Vec<ConnState>) -> Option<Vec<ConnState>> {
+    fn solve(&self, mut edges: Vec<EdgeState>) -> Option<Vec<EdgeState>> {
         if !self.propagate(&mut edges) {
             return None;
         }
-        let Some(e) = edges.iter().position(|&s| s == ConnState::Unknown) else {
+        let Some(e) = edges.iter().position(|&s| s == EdgeState::Unknown) else {
             return Some(edges);
         };
-        for choice in [ConnState::Connects, ConnState::Blocked] {
+        for choice in [EdgeState::Connects, EdgeState::Blocked] {
             let mut next = edges.clone();
             next[e] = choice;
             if let Some(result) = self.solve(next) {
