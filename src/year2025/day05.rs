@@ -79,7 +79,9 @@ impl InputData {
                 merged.push((lo, hi));
             }
         }
-        merged.iter().map(|(lo, hi)| 1 + hi - lo).sum()
+        merged
+            .into_iter()
+            .fold(0, |acc, (lo, hi)| acc + 1 + hi - lo)
     }
 }
 
