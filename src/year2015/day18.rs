@@ -22,12 +22,13 @@ struct InputData {
 impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let map_char = |c: char| match c {
+            '#' => Ok(true),
+            '.' => Ok(false),
+            _ => Err(AocError::Invalid(format!("invalid grid character: {c}"))),
+        };
         Ok(Self {
-            grid: Grid::parse(s).try_map(|c| match c {
-                '#' => Ok(true),
-                '.' => Ok(false),
-                _ => Err(AocError::Invalid(format!("invalid grid character: {c}"))),
-            })?,
+            grid: Grid::parse_with(s, map_char)?,
         })
     }
 }

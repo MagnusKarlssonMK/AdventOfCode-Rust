@@ -23,11 +23,12 @@ struct InputData {
 impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let map = Grid::parse(s).try_map(|c| {
+        let map_char = |c: char| {
             c.to_digit(10)
                 .map(|d| d as u8)
                 .ok_or(AocError::Invalid(c.to_string()))
-        })?;
+        };
+        let map = Grid::parse_with(s, map_char)?;
         let trailheads = map
             .enumerate_points_where(|v| *v == 0)
             .map(|(p, _)| p)

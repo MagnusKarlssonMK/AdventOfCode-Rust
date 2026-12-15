@@ -157,7 +157,7 @@ impl LoopSolver {
         }
     }
 
-    /// Returns (edge index, neighbor index) of cell `i` in direction `d` (bit number of CONN_*)
+    /// Returns (edge index, neighbor index) of cell `i` in direction `d` (bit number of EDGE_*)
     #[inline]
     fn edge(&self, i: usize, d: usize) -> Option<(usize, usize)> {
         let (x, y) = (i % self.w, i / self.w);
@@ -321,7 +321,7 @@ struct InputData {
 impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        fn parse_shape(c: &char) -> Result<u8, AocError> {
+        fn parse_shape(c: char) -> Result<u8, AocError> {
             match c {
                 '#' => Ok(SHAPE_OBSTRUCTED),
                 '.' => Ok(SHAPE_DAMAGED),
@@ -335,7 +335,7 @@ impl FromStr for InputData {
             }
         }
         Ok(Self {
-            grid: Grid::parse(s).try_map(parse_shape)?,
+            grid: Grid::parse_with(s, parse_shape)?,
         })
     }
 }

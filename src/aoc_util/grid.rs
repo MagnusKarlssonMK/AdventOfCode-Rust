@@ -6,6 +6,7 @@
 //! The core operations are generic over `T`, but with some `char`-specific helpers.
 use crate::aoc_util::point::Point;
 use core::fmt;
+use std::convert::Infallible;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Grid<T> {
@@ -24,26 +25,45 @@ impl Grid<char> {
     /// ends up shorter than `x_max * y_max` and every row after the short one
     /// is read from the wrong offset.
     pub fn parse(input: &str) -> Self {
-        let lines: Vec<Vec<char>> = input.lines().map(|line| line.chars().collect()).collect();
-        let x_max = lines.iter().map(|line| line.len()).max().unwrap_or(0);
-        let y_max = lines.len();
-
-        let mut elements = Vec::with_capacity(x_max * y_max);
-        for line in &lines {
-            elements.extend_from_slice(line);
-            // Pad the row out to the full width.
-            elements.resize(elements.len() + (x_max - line.len()), ' ');
-        }
-
-        Self {
-            x_max,
-            y_max,
-            elements,
+        match Grid::parse_with(input, Ok::<char, Infallible>) {
+            Ok(grid) => grid,
+            Err(never) => match never {},
         }
     }
 }
 
 impl<T> Grid<T> {
+    /// Creates a new `Grid` directly from a string input, converting every character with the
+    /// fallible closure `f`.
+    ///
+    /// Rows are padded with spaces to the width of the widest line in case of uneven lengths, so
+    /// `f` must accept `' '` if the input can have ragged lines.
+    pub fn parse_with<E>(input: &str, mut f: impl FnMut(char) -> Result<T, E>) -> Result<Self, E> {
+        let x_max = input
+            .lines()
+            .map(|line| line.chars().count())
+            .max()
+            .unwrap_or(0);
+        let y_max = input.lines().count();
+        let mut elements = Vec::with_capacity(x_max * y_max);
+        for line in input.lines() {
+            let mut width = 0;
+            for c in line.chars() {
+                elements.push(f(c)?);
+                width += 1;
+            }
+            // Pad the row to the full width
+            for _ in width..x_max {
+                elements.push(f(' ')?);
+            }
+        }
+        Ok(Self {
+            x_max,
+            y_max,
+            elements,
+        })
+    }
+
     /// Returns the flat element-array index for point `p`, or `None` if `p` is outside
     /// the grid.
     #[inline]
@@ -308,5 +328,24 @@ mod tests {
                 .ok_or_else(|| format!("not a digit: {c}"))
         });
         assert_eq!(parsed, Err("not a digit: x".to_string()));
+    }
+
+    #[test]
+    fn parse_with_maps_and_errors() {
+        let digit = |c: char| {
+            c.to_digit(10)
+                .map(|d| d as u8)
+                .ok_or_else(|| format!("not a digit: {c}"))
+        };
+        let grid = Grid::parse_with("12\n34", digit).unwrap();
+        assert_eq!(grid.elements, vec![1, 2, 3, 4]);
+        assert_eq!((grid.x_max, grid.y_max), (2, 2));
+        let bad = Grid::parse_with("1x\n34", digit);
+        assert_eq!(bad, Err("not a digit: x".to_string()));
+
+        assert_eq!(
+            Grid::parse_with("#.\n#", |c| Ok::<_, ()>(c == '#')).unwrap(),
+            Grid::parse("#.\n#").map(|&c| c == '#')
+        );
     }
 }

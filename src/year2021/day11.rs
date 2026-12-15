@@ -52,12 +52,13 @@ struct InputData {
 impl FromStr for InputData {
     type Err = AocError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let map_char = |c: char| {
+            c.to_digit(10)
+                .map(|d| d as u8)
+                .ok_or_else(|| AocError::Invalid(format!("invalid energy level: {c:?}")))
+        };
         Ok(Self {
-            grid: Grid::parse(s).try_map(|c| {
-                c.to_digit(10)
-                    .map(|d| d as u8)
-                    .ok_or_else(|| AocError::Invalid(format!("invalid energy level: {c:?}")))
-            })?,
+            grid: Grid::parse_with(s, map_char)?,
         })
     }
 }
